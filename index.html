@@ -507,6 +507,68 @@ function aeronave(){
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
  g.userData={ali,alta,bassa};return g;}
 
+/* ---------- l'aeronave degli Slayer: nave vichinga a testa di drago (dal disegno di Zzago) ----------
+   scafo lungo di legno scuro con la fascia rossa, prua a cranio di drago di ferro con zanne d'osso,
+   due alberi con vele nere strappate e l'ascia bianca, due vele-ala ai fianchi */
+function telaVichinga(ascia){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#454d4b';x.fillRect(0,0,256,256);
+ for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?0:90},${Math.random()<.5?10:100},${Math.random()<.5?10:95},.06)`;x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*10,1+Math.random()*3);}
+ if(ascia){x.save();x.translate(128,122);x.rotate(-.5);x.fillStyle='#d9d0c4';x.fillRect(-7,-70,14,150);   /* manico */
+  x.beginPath();x.moveTo(7,-62);x.quadraticCurveTo(70,-78,64,-20);x.quadraticCurveTo(40,-34,7,-26);x.fill();   /* lama */
+  x.beginPath();x.moveTo(-7,-62);x.quadraticCurveTo(-46,-70,-44,-34);x.quadraticCurveTo(-26,-40,-7,-30);x.fill();x.restore();}
+ x.globalCompositeOperation='destination-out';   /* bordi strappati */
+ for(let i=0;i<46;i++){const lato=i%4,t=Math.random()*256,d=6+Math.random()*(lato===2?46:22),w=6+Math.random()*18;x.beginPath();
+  if(lato===0){x.moveTo(t,0);x.lineTo(t+w/2,d);x.lineTo(t+w,0);}else if(lato===1){x.moveTo(256,t);x.lineTo(256-d,t+w/2);x.lineTo(256,t+w);}
+  else if(lato===2){x.moveTo(t,256);x.lineTo(t+w/2,256-d);x.lineTo(t+w,256);}else{x.moveTo(0,t);x.lineTo(d,t+w/2);x.lineTo(0,t+w);}x.fill();}
+ for(let i=0;i<5;i++){x.beginPath();x.arc(30+Math.random()*196,30+Math.random()*196,2+Math.random()*5,0,6.3);x.fill();}   /* buchi */
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function aeronaveVichinga(){
+ const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85},o));
+ const legno=M(0x3c302a),ponteM=M(0x7a3626),rosso=M(0x8e2020),ferro=M(0x3c4046,{metalness:.55,roughness:.45}),osso=M(0xe2d6b2,{roughness:.7}),
+  asta=M(0x7a5236),velaA=new THREE.MeshStandardMaterial({map:telaVichinga(true),side:THREE.DoubleSide,alphaTest:.5,roughness:1}),
+  vela=new THREE.MeshStandardMaterial({map:telaVichinga(false),side:THREE.DoubleSide,alphaTest:.5,roughness:1});
+ function affusolato(mat,w,h,z0,z1,punta,chiglia){const geo=new THREE.BoxGeometry(w,h,1,1,1,10),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const t=p.getZ(i)+.5;let x=p.getX(i),y=p.getY(i);
+   const k=t>punta?1-(t-punta)/(1-punta)*.7:(t<.1?.7+t/.1*.3:1);x*=k;if(y<0){x*=chiglia;y*=1.3;}
+   p.setXYZ(i,x,y,z0+(z1-z0)*t);}geo.computeVertexNormals();return new THREE.Mesh(geo,mat);}
+ const sc=affusolato(legno,.27,.24,-.62,.62,.7,.45);g.add(sc);
+ const fascia=affusolato(rosso,.285,.05,-.6,.58,.7,1);fascia.position.y=-.02;g.add(fascia);
+ const ponte=new THREE.Mesh(new THREE.BoxGeometry(.22,.02,1),ponteM);ponte.position.set(0,.125,-.05);g.add(ponte);
+ for(const s of[-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.025,1.05),ferro);b.position.set(s*.14,.06,0);b.rotation.y=-s*.03;g.add(b);   /* fascia di ferro */
+  for(let k=0;k<6;k++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.012,.07,4),ferro);sp.position.set(s*.155,.07,-.4+k*.16);sp.rotation.z=-s*1.2;g.add(sp);}}
+ /* cranio di drago a prua */
+ const testa=affusolato(ferro,.2,.12,.5,.98,.45,.8);testa.position.y=.08;g.add(testa);
+ for(let k=0;k<5;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.025,.12-k*.012,4),ferro);c.position.set(0,.16,.55+k*.08);c.rotation.x=-.9;g.add(c);}   /* cresta */
+ for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.025,.16,5),ferro);c.position.set(s*.06,.17,.58);c.rotation.set(-1.1,0,s*.4);g.add(c);}  /* corna */
+ const mascella=affusolato(ferro,.17,.05,.48,.9,.5,.9);mascella.position.y=-.06;mascella.rotation.x=.18;g.add(mascella);
+ for(let k=0;k<6;k++)for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.012,.05,4),osso);d.position.set(s*.055,.01,.6+k*.055);d.rotation.x=Math.PI;g.add(d);}
+ for(const s of[-1,1]){const z=new THREE.Mesh(new THREE.ConeGeometry(.03,.26,5),osso);z.position.set(s*.08,-.15,.58);z.rotation.set(-.5,0,s*.25);g.add(z);   /* zanne */
+  const z2=new THREE.Mesh(new THREE.ConeGeometry(.022,.17,5),osso);z2.position.set(s*.07,-.12,.75);z2.rotation.set(-.3,0,s*.2);g.add(z2);}
+ const bompresso=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.5,5),asta);bompresso.rotation.x=Math.PI/2-.12;bompresso.position.set(0,.1,1.08);g.add(bompresso);
+ /* alberi e vele quadre strappate, un po' gonfie */
+ function velaQuadra(w,h,mat){const geo=new THREE.PlaneGeometry(w,h,6,6),p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/w,v=p.getY(i)/h;p.setZ(i,(1-4*u*u)*(1-v*v*2)*.06);}geo.computeVertexNormals();return new THREE.Mesh(geo,mat);}
+ const alberi=[];
+ for(const[z,H,w,h,a]of[[.12,1.25,.62,.5,1],[-.28,.95,.48,.4,0]]){const m=new THREE.Group();m.position.set(0,.13,z);m.rotation.x=-.12;
+  const fu=new THREE.Mesh(new THREE.CylinderGeometry(.013,.018,H,6),asta);fu.position.y=H/2;m.add(fu);
+  for(const[yy,ww,hh,mm]of[[H*.72,w,h,a?velaA:vela],[H*.32,w*.85,h*.7,vela]]){const v=velaQuadra(ww,hh,mm);v.position.set(0,yy,.03);m.add(v);
+   const pen=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,ww*1.08,5),asta);pen.rotation.z=Math.PI/2;pen.position.set(0,yy+hh/2,.02);m.add(pen);}
+  g.add(m);alberi.push(m);}
+ /* vele-ala ai fianchi, che scendono all'indietro */
+ const ali=[];
+ for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.13,.04,.02);a.rotation.set(.35,s*-.5,s*-1.05);
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.95,5),asta);sp.position.y=.47;a.add(sp);
+  const v=velaQuadra(.34,.8,vela);v.position.set(s*-.17,.5,0);a.add(v);g.add(a);ali.push(a);}
+ /* sartie */
+ const lm=new THREE.LineBasicMaterial({color:0xb8b0a4,transparent:true,opacity:.6}),P=[];
+ for(const s of[-1,1]){P.push(new THREE.Vector3(s*.13,.13,.12),new THREE.Vector3(0,1.3,.0),new THREE.Vector3(s*.13,.13,-.3),new THREE.Vector3(0,1.0,-.38),new THREE.Vector3(0,.2,1.3),new THREE.Vector3(0,1.3,.0));}
+ g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P),lm));
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ g.userData={ali,alta:alberi[0],bassa:alberi[1]};return g;}
+/* le altre aeronavi del mondo (porto di Ramsgate, creste del Radiante): il modello di Ramsgate, più piccolo */
+let NAVE_TIPO=null;
+function naviFerme(L){if(!NAVE_TIPO)NAVE_TIPO=aeronave();const S=SCALA_NAVE*.8;
+ L.forEach(([x,y,z,r])=>{const n=NAVE_TIPO.clone();n.scale.setScalar(S);n.rotation.y=r;CUR.add(n);AGG.push(()=>n.position.set(x,y*EX+S*.42,z));});}
+
 /* ---------- viaggi con l'aeronave: stessi tempi e stesse rotte della Mappa del Mondo del sito ---------- */
 const NAVE={g:null,pos:'ramsgate',c:'sereno',viaggio:null,dati:null,y:0};
 const SCALA_NAVE=7;
@@ -543,7 +605,7 @@ function arriva(){const v=NAVE.viaggio;if(!v)return;NAVE.viaggio=null;NAVE.pos=v
  const I=ISOLE.find(i=>i.d.name===v.a);if(I)apri(I);pannelloViaggi();}
 const _tg=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3();
 function passoNave(t,dt){if(!NAVE.g)return;const U=NAVE.g.userData;
- U.ali.forEach((a,i)=>a.rotation.z=(i?-1:1)*Math.sin(t*1.3)*.05);U.alta.rotation.x=Math.sin(t*.9)*.04;
+ U.ali.forEach((a,i)=>{const b=a.userData.rz??(a.userData.rz=a.rotation.z);a.rotation.z=b+(i?-1:1)*Math.sin(t*1.3)*.05;});U.alta.rotation.x=(U.alta.userData.rx??(U.alta.userData.rx=U.alta.rotation.x))+Math.sin(t*.9)*.03;
  const v=NAVE.viaggio;
  if(!v){NAVE.g.position.y=NAVE.y+Math.sin(t*1.1)*.6;return;}
  const k=Math.min(1,(performance.now()-v.t0)/v.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
@@ -571,7 +633,7 @@ function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=
 function preparaViaggi(D){
  NAVE.dati=window.__VG_LIVE||D.viaggi;if(!NAVE.dati||SOLO){$('#btn-viaggi').style.display='none';return;}
  const s=leggiNave();if(NAVE.dati.L[s.pos])NAVE.pos=s.pos;if(NAVE.dati.C.some(c=>c.k===s.c))NAVE.c=s.c;
- NAVE.g=aeronave();NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);ormeggia();AGG.push(()=>{if(!NAVE.viaggio){NAVE.g&&ormeggia();}});
+ NAVE.g=aeronaveVichinga();window.__nave=NAVE.g;NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);ormeggia();AGG.push(()=>{if(!NAVE.viaggio){NAVE.g&&ormeggia();}});
  $('#btn-viaggi').onclick=()=>{const P=$('#viaggi');const on=P.style.display!=='block';P.style.display=on?'block':'none';if(on){$('#scheda').classList.add('chiusa');pannelloViaggi();}};}
 
 /* ---------- ciclo ---------- */
@@ -608,6 +670,7 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
   if(d.fulmini)scariche(d.fulmini);
   if(d.rotte)rotte(d.rotte);
   if(d.thrax)thraxPortale(d.thrax);
+  if(d.navi)naviFerme(d.navi);
   if(d.kornos)lune(d.kornos);
   if(d.cities){d.cities.forEach(c=>{if(!d.pezzi)citta(c);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);});
    if(d.hams)d.hams.forEach(borgo);if(d.roads)strade(d.roads);if(d.lair)etichetta(d.lair.n,null,'tana',{x:d.lair.x,y:d.lair.y,z:d.lair.z},d.name);}
