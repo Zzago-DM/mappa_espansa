@@ -451,7 +451,7 @@ function apri(I){fuoco=I;$('#mondo').style.display='block';ISOLE.forEach(J=>J.gr
  if(d.cities){const ch=document.createElement('div');ch.className='chips';
   d.cities.forEach(c=>{const b=document.createElement('button');b.textContent=c.n;if(c.cap)b.className='cap';b.onclick=()=>vola(mondoPos(new THREE.Vector3(c.x,c.y*EX,c.z)),Math.max(c.cap?c.r*3.2:c.r*7,c.cap?(d.pezzi?95:70):(d.pezzi?70:30)),d.pezzi&&!c.cap?.55:.7);ch.appendChild(b);});
   if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.y<0?vola(mondoPos(new THREE.Vector3(d.lair.x,d.lair.y,d.lair.z)),110,-.3):vola(mondoPos(new THREE.Vector3(d.lair.x,d.lair.y*EX*.5,d.lair.z)),150,.45);ch.appendChild(b);}
-  if(NAVE.g&&!NAVE.viaggio&&NAVE.pos===d.name){const b=document.createElement('button');b.textContent='⛵ La vostra aeronave';b.onclick=()=>vola(mondoPos(NAVE.g.position),45,.3);ch.prepend(b);}
+  if(NAVE.g&&!NAVE.viaggio&&NAVE.pos===d.name){const b=document.createElement('button');b.textContent='⛵ La Careless';b.onclick=()=>vola(mondoPos(NAVE.g.position),14,.3);ch.prepend(b);}
   s.appendChild(ch);const sm=document.createElement('small');sm.textContent='Tocca un nome per avvicinarti. Posizioni prese dalla vista Politica del sito.';s.appendChild(sm);}
  s.style.display='block';}
 function torna(){if(SOLO){apri(ISOLE[0]);return;}fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);
@@ -523,47 +523,75 @@ function telaVichinga(ascia){const c=document.createElement('canvas');c.width=c.
  for(let i=0;i<5;i++){x.beginPath();x.arc(30+Math.random()*196,30+Math.random()*196,2+Math.random()*5,0,6.3);x.fill();}   /* buchi */
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 function aeronaveVichinga(){
+ /* la Careless, dal disegno «Vikings»: scafo lungo e basso di assi scure con la fascia rossa, ponte rosso-bruno,
+    cranio di drago allungato a prua con la cresta di spine e grandi zanne d'osso che pendono sotto,
+    creste di ferro con le punte lungo i fianchi, una tettoia di tela curva sopra il ponte di prua,
+    albero maestro inclinato all'indietro con due grandi vele strappate (l'ascia bianca) tese su pennoni obliqui,
+    e due lunghi pennoni che scendono dai fianchi, su snodi di ferro, con vele strappate come ali. Avanti = +z. */
  const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85},o));
- const legno=M(0x3c302a),ponteM=M(0x7a3626),rosso=M(0x8e2020),ferro=M(0x3c4046,{metalness:.55,roughness:.45}),osso=M(0xe2d6b2,{roughness:.7}),
-  asta=M(0x7a5236),velaA=new THREE.MeshStandardMaterial({map:telaVichinga(true),side:THREE.DoubleSide,alphaTest:.5,roughness:1}),
+ const assi=M(0x3b3836),ponteM=M(0x74402c),rosso=M(0x962622),ferro=M(0x4a4e54,{metalness:.5,roughness:.5}),cranio=M(0x45484c,{roughness:.7}),
+  osso=M(0xe4d8b4,{roughness:.75}),asta=M(0x80583a),
+  velaA=new THREE.MeshStandardMaterial({map:telaVichinga(true),side:THREE.DoubleSide,alphaTest:.5,roughness:1}),
   vela=new THREE.MeshStandardMaterial({map:telaVichinga(false),side:THREE.DoubleSide,alphaTest:.5,roughness:1});
- function affusolato(mat,w,h,z0,z1,punta,chiglia){const geo=new THREE.BoxGeometry(w,h,1,1,1,10),p=geo.attributes.position;
-  for(let i=0;i<p.count;i++){const t=p.getZ(i)+.5;let x=p.getX(i),y=p.getY(i);
-   const k=t>punta?1-(t-punta)/(1-punta)*.7:(t<.1?.7+t/.1*.3:1);x*=k;if(y<0){x*=chiglia;y*=1.3;}
-   p.setXYZ(i,x,y,z0+(z1-z0)*t);}geo.computeVertexNormals();return new THREE.Mesh(geo,mat);}
- const sc=affusolato(legno,.27,.24,-.62,.62,.7,.45);g.add(sc);
- const fascia=affusolato(rosso,.285,.05,-.6,.58,.7,1);fascia.position.y=-.02;g.add(fascia);
- const ponte=new THREE.Mesh(new THREE.BoxGeometry(.22,.02,1),ponteM);ponte.position.set(0,.125,-.05);g.add(ponte);
- for(const s of[-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.025,1.05),ferro);b.position.set(s*.14,.06,0);b.rotation.y=-s*.03;g.add(b);   /* fascia di ferro */
-  for(let k=0;k<6;k++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.012,.07,4),ferro);sp.position.set(s*.155,.07,-.4+k*.16);sp.rotation.z=-s*1.2;g.add(sp);}}
- /* cranio di drago a prua */
- const testa=affusolato(ferro,.2,.12,.5,.98,.45,.8);testa.position.y=.08;g.add(testa);
- for(let k=0;k<5;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.025,.12-k*.012,4),ferro);c.position.set(0,.16,.55+k*.08);c.rotation.x=-.9;g.add(c);}   /* cresta */
- for(const s of[-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.025,.16,5),ferro);c.position.set(s*.06,.17,.58);c.rotation.set(-1.1,0,s*.4);g.add(c);}  /* corna */
- const mascella=affusolato(ferro,.17,.05,.48,.9,.5,.9);mascella.position.y=-.06;mascella.rotation.x=.18;g.add(mascella);
- for(let k=0;k<6;k++)for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.ConeGeometry(.012,.05,4),osso);d.position.set(s*.055,.01,.6+k*.055);d.rotation.x=Math.PI;g.add(d);}
- for(const s of[-1,1]){const z=new THREE.Mesh(new THREE.ConeGeometry(.03,.26,5),osso);z.position.set(s*.08,-.15,.58);z.rotation.set(-.5,0,s*.25);g.add(z);   /* zanne */
-  const z2=new THREE.Mesh(new THREE.ConeGeometry(.022,.17,5),osso);z2.position.set(s*.07,-.12,.75);z2.rotation.set(-.3,0,s*.2);g.add(z2);}
- const bompresso=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.5,5),asta);bompresso.rotation.x=Math.PI/2-.12;bompresso.position.set(0,.1,1.08);g.add(bompresso);
- /* alberi e vele quadre strappate, un po' gonfie */
- function velaQuadra(w,h,mat){const geo=new THREE.PlaneGeometry(w,h,6,6),p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/w,v=p.getY(i)/h;p.setZ(i,(1-4*u*u)*(1-v*v*2)*.06);}geo.computeVertexNormals();return new THREE.Mesh(geo,mat);}
- const alberi=[];
- for(const[z,H,w,h,a]of[[.12,1.25,.62,.5,1],[-.28,.95,.48,.4,0]]){const m=new THREE.Group();m.position.set(0,.13,z);m.rotation.x=-.12;
-  const fu=new THREE.Mesh(new THREE.CylinderGeometry(.013,.018,H,6),asta);fu.position.y=H/2;m.add(fu);
-  for(const[yy,ww,hh,mm]of[[H*.72,w,h,a?velaA:vela],[H*.32,w*.85,h*.7,vela]]){const v=velaQuadra(ww,hh,mm);v.position.set(0,yy,.03);m.add(v);
-   const pen=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,ww*1.08,5),asta);pen.rotation.z=Math.PI/2;pen.position.set(0,yy+hh/2,.02);m.add(pen);}
-  g.add(m);alberi.push(m);}
- /* vele-ala ai fianchi, che scendono all'indietro */
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ function pezzo(geo,mat,p,r){const m=new THREE.Mesh(geo,mat);m.position.copy(p);if(r)m.rotation.set(r[0],r[1],r[2]);g.add(m);return m;}
+ function trave(a,b,r,mat){const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),mat||asta);
+  m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(m);return m;}
+ /* vela tesa fra quattro punti, un po' gonfia */
+ function vela4(a,b,c,d,mat,gonfia){const n=8,pos=[],uv=[],idx=[],N=b.clone().sub(a).cross(d.clone().sub(a)).normalize();
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/n,p=a.clone().multiplyScalar((1-u)*(1-v)).add(b.clone().multiplyScalar(u*(1-v))).add(c.clone().multiplyScalar(u*v)).add(d.clone().multiplyScalar((1-u)*v));
+   p.addScaledVector(N,Math.sin(Math.PI*u)*Math.sin(Math.PI*v)*(gonfia||.05));pos.push(p.x,p.y,p.z);uv.push(u,v);}
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i;idx.push(q,q+1,q+n+2,q,q+n+2,q+n+1);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,mat);g.add(m);return m;}
+ /* scafo: lungo e basso, stretto alla prua, la poppa che si alza un poco */
+ const geo=new THREE.BoxGeometry(.3,.15,1,1,1,14),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){const t=p.getZ(i)+.5;let x=p.getX(i),y=p.getY(i);
+  const k=t>.7?1-(t-.7)/.3*.65:(t<.12?.6+t/.12*.4:1);x*=k;if(y<0){x*=.5;y*=1.4;}y+=(t<.15?(.15-t)*.5:0);
+  p.setXYZ(i,x,y,-.7+1.35*t);}geo.computeVertexNormals();
+ g.add(new THREE.Mesh(geo,assi));
+ const fascia=new THREE.Mesh(geo.clone(),rosso);fascia.scale.set(1.04,.28,1.01);fascia.position.y=-.05;g.add(fascia);
+ pezzo(new THREE.BoxGeometry(.25,.015,1.05),ponteM,V(0,.08,-.08));
+ pezzo(new THREE.BoxGeometry(.12,.05,.14),ponteM,V(0,.11,-.42));                     /* cassero a poppa */
+ for(let k=0;k<4;k++)pezzo(new THREE.BoxGeometry(.1,.012,.03),asta,V(0,.11-k*.008,-.33+k*.035));   /* scalette */
+ /* creste di ferro con le punte lungo i fianchi */
+ for(const s of[-1,1]){for(let k=0;k<9;k++){const z=-.5+k*.13,y=.02+Math.sin(k*.9)*.02;
+   pezzo(new THREE.BoxGeometry(.02,.03,.14),ferro,V(s*.155*(z>.3?1-(z-.3)*.9:1),y,z),[0,0,0]);
+   if(k%2===0)pezzo(new THREE.ConeGeometry(.014,.07,4),ferro,V(s*.17*(z>.3?1-(z-.3)*.9:1),y+.04,z),[-.6,0,-s*.5]);}
+  pezzo(new THREE.SphereGeometry(.035,8,6),ferro,V(s*.16,0,.12));pezzo(new THREE.SphereGeometry(.035,8,6),ferro,V(s*.16,0,-.28));}   /* snodi dei pennoni */
+ /* cranio di drago a prua: muso lungo, cresta di spine, mascella con le zanne che pendono */
+ const cg=new THREE.BoxGeometry(.2,.13,1,1,1,8),cp=cg.attributes.position;
+ for(let i=0;i<cp.count;i++){const t=cp.getZ(i)+.5;let x=cp.getX(i),y=cp.getY(i);const k=1-t*.62;x*=k;y*=k*(y>0?1.1:.8);y-=t*.05;cp.setXYZ(i,x,y,.55+t*.55);}
+ cg.computeVertexNormals();g.add(new THREE.Mesh(cg,cranio));
+ for(let k=0;k<9;k++){const z=.5+k*.065,h=.11-Math.abs(k-3)*.012;const sp=pezzo(new THREE.ConeGeometry(.03,h,3),cranio,V(0,.1-k*.006,z),[-.9,0,0]);sp.scale.x=.35;}
+ for(const s of[-1,1]){for(let k=0;k<4;k++){const sp=pezzo(new THREE.ConeGeometry(.02,.08,3),cranio,V(s*.085*(1-k*.18),.03,.6+k*.11),[-1.2,0,s*.9]);}
+  pezzo(new THREE.SphereGeometry(.018,6,5),new THREE.MeshBasicMaterial({color:0x9a2a20}),V(s*.07,.05,.72));}   /* occhi */
+ const mg=new THREE.BoxGeometry(.17,.04,1,1,1,6),mp=mg.attributes.position;
+ for(let i=0;i<mp.count;i++){const t=mp.getZ(i)+.5;mp.setXYZ(i,mp.getX(i)*(1-t*.6),mp.getY(i)-t*.07,.5+t*.45);}mg.computeVertexNormals();
+ const masc=new THREE.Mesh(mg,cranio);masc.position.y=-.08;g.add(masc);
+ for(const[z,l,s]of[[.52,.3,1],[.52,.3,-1],[.64,.24,1],[.64,.24,-1],[.75,.17,1],[.75,.17,-1],[.85,.11,1],[.85,.11,-1]]){
+  pezzo(new THREE.ConeGeometry(.028*(l/.3+.3),l,5),osso,V(s*.06*(1-(z-.5)),-.1-l*.42,z),[Math.PI-.35,0,s*.12]);}   /* zanne d'osso verso il basso */
+ for(let k=0;k<6;k++)for(const s of[-1,1])pezzo(new THREE.ConeGeometry(.008,.04,4),osso,V(s*.045*(1-k*.12),-.03,.62+k*.06),[Math.PI,0,0]);
+ trave(V(0,.04,.9),V(0,.12,1.45),.009);                                                   /* bompresso */
+ /* tettoia curva di tela sopra il ponte di prua */
+ vela4(V(-.17,.24,.32),V(.17,.24,.32),V(.17,.2,-.05),V(-.17,.2,-.05),vela,.07).rotation.z=0;
+ for(const[x,z]of[[-.14,.3],[.14,.3],[-.14,-.03],[.14,-.03]])trave(V(x,.08,z),V(x,.22,z),.007);
+ /* albero maestro inclinato all'indietro e i due pennoni obliqui con le grandi vele */
+ const piede=V(0,.08,-.02),cima=V(0,1.45,-.62);trave(piede,cima,.016);
+ const pA=V(-.5,1.05,.12),pB=V(.62,1.2,-.85);trave(V(0,.75,-.35),pA,.011);trave(V(0,.8,-.37),pB,.011);
+ vela4(V(-.04,.95,-.42),pA,V(-.42,.4,.22),V(-.04,.32,-.12),velaA,.08);                   /* vela davanti, a sinistra */
+ vela4(V(.04,1.3,-.55),pB,V(.55,.42,-.62),V(.04,.4,-.2),velaA,.1);                      /* vela grande dietro, a destra */
+ vela4(V(-.03,.55,-.25),V(-.3,.7,.05),V(-.26,.26,.12),V(-.03,.2,-.04),vela,.04);         /* vela piccola bassa */
+ /* pennoni che scendono dai fianchi sugli snodi, con le vele come ali */
  const ali=[];
- for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.13,.04,.02);a.rotation.set(.35,s*-.5,s*-1.05);
-  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.95,5),asta);sp.position.y=.47;a.add(sp);
-  const v=velaQuadra(.34,.8,vela);v.position.set(s*-.17,.5,0);a.add(v);g.add(a);ali.push(a);}
- /* sartie */
- const lm=new THREE.LineBasicMaterial({color:0xb8b0a4,transparent:true,opacity:.6}),P=[];
- for(const s of[-1,1]){P.push(new THREE.Vector3(s*.13,.13,.12),new THREE.Vector3(0,1.3,.0),new THREE.Vector3(s*.13,.13,-.3),new THREE.Vector3(0,1.0,-.38),new THREE.Vector3(0,.2,1.3),new THREE.Vector3(0,1.3,.0));}
- g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P),lm));
+ for(const[s,z0,len]of[[1,.12,1],[-1,-.28,.85]]){const a=V(s*.16,0,z0),b=V(s*(.16+len*.55),-len*.75,z0-len*.45);trave(a,b,.011);
+  const w=vela4(a.clone().add(V(0,-.02,-.03)),b,b.clone().add(V(-s*.18,.12,-.22)),V(s*.12,-.05,z0-.3),vela,.06);ali.push(w);}
+ /* sartie dalle cime dei pennoni */
+ const P=[];[[cima,V(0,.12,1.45)],[cima,V(.14,.08,-.6)],[cima,V(-.14,.08,-.6)],[pA,V(-.14,.08,.4)],[pB,V(.14,.08,-.62)],[pA,cima],[pB,cima]].forEach(([a,b])=>P.push(a,b));
+ g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P),new THREE.LineBasicMaterial({color:0xb8b0a4,transparent:true,opacity:.55})));
  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
- g.userData={ali,alta:alberi[0],bassa:alberi[1]};return g;}
+ const finto=new THREE.Object3D();
+ g.userData={ali:[finto,finto],alta:finto,bassa:finto};return g;}
 /* le altre aeronavi del mondo (porto di Ramsgate, creste del Radiante): il modello di Ramsgate, più piccolo */
 let NAVE_TIPO=null;
 function naviFerme(L){if(!NAVE_TIPO)NAVE_TIPO=aeronave();const S=SCALA_NAVE*.8;
@@ -571,7 +599,7 @@ function naviFerme(L){if(!NAVE_TIPO)NAVE_TIPO=aeronave();const S=SCALA_NAVE*.8;
 
 /* ---------- viaggi con l'aeronave: stessi tempi e stesse rotte della Mappa del Mondo del sito ---------- */
 const NAVE={g:null,pos:'ramsgate',c:'sereno',viaggio:null,dati:null,y:0};
-const SCALA_NAVE=7;
+const SCALA_NAVE=2.1;   /* la Careless (le altre navi del mondo sono un po' più piccole) */
 function chiaveNave(){let ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^tcj-vg-./.test(k))ks.push(k);}}catch(e){}
  return ks.length===1?ks[0]:'tcj-vg';}   /* la nave del giocatore di questo dispositivo, come sul sito */
 function leggiNave(){let s=null;try{s=JSON.parse(localStorage.getItem(chiaveNave())||'null');}catch(e){}return s&&typeof s==='object'?s:{};}
@@ -613,7 +641,7 @@ function passoNave(t,dt){if(!NAVE.g)return;const U=NAVE.g.userData;
  NAVE.g.lookAt(_tg.copy(p).add(tg));const tg2=v.curva.getTangentAt(Math.min(.999,e+.02));NAVE.g.rotateZ(-THREE.MathUtils.clamp((tg.x*tg2.z-tg.z*tg2.x)*25,-.35,.35));
  /* la camera segue la nave da dietro e un po' più in alto */
  W.localToWorld(_cp.copy(p));_cd.copy(tg).setY(0).normalize();const tw=_cd.clone().applyQuaternion(W.quaternion);
- const want=_cp.clone().addScaledVector(tw,-48).add(new THREE.Vector3(0,20,0));cam.position.lerp(want,1-Math.exp(-dt*2.5));ctl.target.lerp(_cp,1-Math.exp(-dt*6));
+ const want=_cp.clone().addScaledVector(tw,-16).add(new THREE.Vector3(0,7,0));cam.position.lerp(want,1-Math.exp(-dt*2.5));ctl.target.lerp(_cp,1-Math.exp(-dt*6));
  if(k>=1)arriva();}
 function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=NAVE.dati.L,C=NAVE.dati.C;P.innerHTML='';
  const h=document.createElement('h2');h.textContent='⛵ Viaggi';P.appendChild(h);
@@ -621,7 +649,7 @@ function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=
  const p=document.createElement('p');
  if(NAVE.viaggio){p.innerHTML='In viaggio <b>'+L[NAVE.viaggio.da].da+'</b> <b>'+L[NAVE.viaggio.a].a+'</b>…';P.appendChild(p);
   const b=document.createElement('button');b.className='salpa';b.textContent='⏩ Arriva subito';b.onclick=()=>{NAVE.viaggio.t0=-1e9;};P.appendChild(b);return;}
- p.innerHTML='⚓ La nave è ormeggiata <b>'+L[NAVE.pos].a+'</b>. Dove volete andare?';P.appendChild(p);
+ p.innerHTML='⚓ La Careless è ormeggiata <b>'+L[NAVE.pos].a+'</b>. Dove volete andare?';P.appendChild(p);
  const ci=document.createElement('div');ci.className='chips';
  C.forEach(c=>{const b=document.createElement('button');b.textContent=c.icona+' '+c.nome;if(c.k===NAVE.c)b.className='on';b.onclick=()=>{NAVE.c=c.k;pannelloViaggi();};ci.appendChild(b);});
  P.appendChild(ci);
