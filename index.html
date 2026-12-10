@@ -390,6 +390,12 @@ function grattacielo(c,s){pezzo('torre',c,0,7*s,0,3*s,14*s,3*s,0,0xb4bcc8);pezzo
  pezzo('torre',c,0,19.5*s,0,1.3*s,3*s,1.3*s,0,0x9aa3ae);pezzo('cil',c,0,23*s,0,.12*s,4*s,.12*s,0,0xd8dde4);}
 function torreGhiaccio(c,x,z,r,h){torre(c,x,z,r,h,0x3a4866);}
 function capanna(c,s){pezzo('cil',c,0,.8*s,0,1.6*s,1.6*s,1.6*s,0,0x7a5a3a);pezzo('cono',c,0,2.6*s,0,4.6*s,2.4*s,4.6*s,0,0xd9b45a);}
+
+function casaSemplice(c,s,muro,tetto,rot){pezzo('box',c,0,.55*s,0,1.3*s,1.1*s,1.1*s,rot,muro);pezzo('tetto',c,0,1.1*s+.4*s,0,1.25*s,.8*s,1.05*s,rot+.785,tetto);}
+function rovinaBruciata(c,ri){for(let k=0;k<6;k++){const a=hsh(ri+k)*6.283,d=1.5+hsh(ri+k+7)*4.5,x=Math.cos(a)*d,z=Math.sin(a)*d,s=.8+hsh(ri+k+3)*.6;
+  pezzo('cil',c,x,.35*s,z,1.1*s,.7*s,1.1*s,0,0x2a1a12);   /* muretto annerito */
+  if(k%2)PEZZI.push(['cono',c.x,c.y,c.z,x+.6*s,.55*s,z,1.5*s,1.2*s,1.5*s,a,0x6a5034,1,1.1,.4]);   /* tetto di paglia bruciato, crollato di lato */
+  else{pezzo('cono',c,x,1.2*s,z,1.3*s,1.1*s,1.3*s,a,0x7a5c3a);pezzo('cil',c,x+.5*s,.9*s,z,.08*s,1.8*s,.08*s,0,0x1a120c);}}}
 function simboliBassa(d){
  const C=n=>(d.cities||[]).find(c=>c.n===n),P=c=>({x:c.x,y:c.y,z:c.z}),
   togli=(lista,tipi)=>{d.pezzi=d.pezzi.filter(p=>!(tipi?tipi.has(p[0]):EDIFICI.has(p[0]))||!lista.some(([c,r])=>Math.hypot(p[1]-c.x,p[3]-c.z)<r));};
@@ -398,7 +404,15 @@ function simboliBassa(d){
  else if(d.name==='folgorante'){const os=C('Ostia'),qu=d.cities.filter(c=>c.n.startsWith('Quartieri'));const ld=C('Leeran Dax');d.pezzi=d.pezzi.filter(p=>!EDIFICI.has(p[0])||Math.hypot(p[1]-ld.x,p[3]-ld.z)<Math.min(...[os].concat(qu).map(c=>Math.hypot(p[1]-c.x,p[3]-c.z))));   /* tutta la città diventa il grattacielo; Leeran Dax resta com'è */
   grattacielo(P(os),2);qu.forEach(c=>grattacielo(P(c),.6));}
  else if(d.name==='terrestre'){togli([[C('Greenshard'),30]],new Set(['box','tetto']));}
- else if(d.name==='ardente'){const na=C('Nuova Amorgoth'),ac=C('Accampamenti glaciali');togli([[na,45],[ac,12]]);
+ else if(d.name==='ramsgate'){d.pezzi=d.pezzi.filter(p=>!EDIFICI.has(p[0])&&p[9]!=='#d8b450'||(p[0]==='cil'&&p[9]==='#5a4028'));   /* restano alberi e tronchi */
+  d.cities.forEach((c,i)=>casaSemplice(P(c),c.cap?2.6:1.6,0xd9cdb8,c.cap?0x8a3a2a:0x5a4640,i*.7));}
+ else if(d.name==='radiante'){const BR=new Set(['#3a2a1c','#3e2a1c','#4a3322','#4f3626','#5a3d29','#6b4a32','#7d5a3c','#8a6646','#8a6a48']);
+  const T=d.pezzi.filter(p=>p[0]==='tetto'&&p[9]==='#3e2a1c'),sc=[];   /* dieci case dei pirati, scelte ben distanti fra loro */
+  if(T.length){sc.push(T[0]);while(sc.length<10&&sc.length<T.length){let mx=-1,b=null;T.forEach(p=>{const m=Math.min(...sc.map(q=>Math.hypot(p[1]-q[1],p[3]-q[3])));if(m>mx){mx=m;b=p;}});sc.push(b);}}
+  d.pezzi=d.pezzi.filter(p=>!BR.has(p[9]));
+  sc.forEach((p,i)=>{const c={x:p[1],y:p[2],z:p[3]};PEZZI.push(['box',c.x,c.y,c.z,0,1.1,0,2.4,2.2,2,p[8],0x8a6a48,p[10]],['tetto',c.x,c.y,c.z,0,2.2+.7,0,2.3,1.4,1.9,p[8]+.785,0x3e2a1c,p[10]]);});}
+ else if(d.name==='ardente'){const na=C('Nuova Amorgoth'),ac=C('Accampamenti glaciali'),ru=d.cities.filter(c=>c.sub.startsWith('Rovine'));togli([[na,45],[ac,12]].concat(ru.map(c=>[c,17])));
+  ru.forEach((c,i)=>rovinaBruciata(P(c),i*97+5));
   capanna(P(na),1.6);[[0,0],[3.2,1.5],[-2.6,2.4]].forEach(([x,z])=>torreGhiaccio(P(ac),x,z,.7,4));}
 }
 function simboliGlaciali(d){d.cities.forEach(c=>{const p={x:c.x,y:c.y,z:c.z};if(c.cap)torreGhiaccio(p,0,0,3.6,26);else torreGhiaccio(p,0,0,1.4,9);});
