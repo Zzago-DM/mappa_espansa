@@ -336,7 +336,7 @@ function abeti(T){
   m.castShadow=true;m.receiveShadow=true;if(LEGGERA)m.count=Math.ceil(T.length*.5);CUR.add(m);return m;};
  const A=mk(g1,0x2f4b40),B=mk(g2,0x3d5c4f),C=mk(g0,0x4a3a2e);
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
- AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i);sc.setScalar(t[3]*.9*.7);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);C.setMatrixAt(i,m);});
+ AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i);sc.setScalar(t[3]*.9*.56);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);C.setMatrixAt(i,m);});
   A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=C.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();});
 }
 
@@ -361,25 +361,26 @@ function torre(c,x,z,r,h,tet){pezzo('cil',c,x,h/2,z,r,h,r,0,0x9aa3ae);pezzo('con
 let MS=1;   /* grandezza delle torri sulle mura */
 function mura(c,R,nseg,h,tw,ogni){for(let i=0;i<nseg;i++){const a=i/nseg*6.283,a2=(i+1)/nseg*6.283;const x=(Math.cos(a)+Math.cos(a2))/2*R,z=(Math.sin(a)+Math.sin(a2))/2*R,l=2*R*Math.sin(Math.PI/nseg)+.05;
  pezzo('box',c,x,h/2,z,l,h,.35,-(a+a2)/2+Math.PI/2,0x8d96a2);if(i%ogni===0)torre(c,Math.cos(a)*R,Math.sin(a)*R,.42*MS,h*1.7,0x3e4c66);}}
-function citta(C){const c={x:C.x,y:C.y,z:C.z},R=C.r*.85*(C.cap?.7:1);let ri=Math.floor(C.x*97+C.z*13)>>>0;
- const KS=.6,KN=1.8;MS=KS;   /* strutture più piccole del 40%, città più raccolte (−15%) e più fitte */
+function citta(C){const c={x:C.x,y:C.y,z:C.z},R=C.r*.85*(C.cap?.7:1)*.775;let ri=Math.floor(C.x*97+C.z*13)>>>0;   /* 10/12: area −40% */
+ const KS=.6*.8,KN=1.8*1.3;MS=KS;   /* edifici −20% e +30% */   /* strutture più piccole del 40%, città più raccolte (−15%) e più fitte */
  if(C.cap){ /* NetherWinter: mura, castello dei Silver, quartieri */
-  const k=Math.min(2,C.r/11)*KS*.7;   /* NetherWinter: città e castello più piccoli del 30% */
+  const k=Math.min(2,C.r/11)*KS*.7;
+  const NL=10,poli=a=>{const s=6.2832/NL,u=((a%s)+s)%s-s/2;return Math.cos(s/2)/Math.cos(u);};   /* NetherWinter a dieci lati, non più tonda */   /* NetherWinter: città e castello più piccoli del 30% */
   const kc=k*.77;   /* castello dei Silver: più piccolo */
   const RT=R*1.1;   /* territorio della città: 10% più ampio */
-  mura(c,RT*.92,44,1.3*KS,0,3);
+  mura(c,RT*.92/Math.cos(Math.PI/NL),NL,1.3*KS,0,1);
   pezzo('box',c,0,.9*kc,0,3.6*kc,1.8*kc,3.6*kc,0,0x9aa3ae);pezzo('box',c,0,2.6*kc,0,1.8*kc,5.2*kc,1.8*kc,0,0xa9b2bd);pezzo('cono',c,0,6.1*kc,0,1.6*kc,1.9*kc,1.6*kc,.785,0x3a4866);
   [[1.6,1.6],[-1.6,1.6],[1.6,-1.6],[-1.6,-1.6]].forEach(([x,z])=>torre(c,x*kc,z*kc,.55*kc,3.6*kc,0x3a4866));
   mura(c,3.1*kc,14,.9*kc,0,3);
-  const ni=Math.round(R*R*1.2*1.4*1.05*KN);for(let i=0;i<ni;i++){const a=hsh(ri+i*11)*6.283,d=3.6*kc+Math.sqrt(hsh(ri+i*11+5))*(RT*.86-3.6*kc);casa(c,Math.cos(a)*d,Math.sin(a)*d,KS,ri+i*17);}
-  for(let i=0;i<Math.round(R*R*.3*1.4*1.05*KN);i++){const a=hsh(ri+i*13+3)*6.283,d=RT*.98+hsh(ri+i*7)*RT*.4;casa(c,Math.cos(a)*d,Math.sin(a)*d,.85*KS,ri+i*19+3);}
+  const ni=Math.round(R*R*1.2*1.4*1.05*KN);for(let i=0;i<ni;i++){const a=hsh(ri+i*11)*6.283,d=(3.6*kc+Math.sqrt(hsh(ri+i*11+5))*(RT*.86-3.6*kc))*poli(a);casa(c,Math.cos(a)*d,Math.sin(a)*d,KS,ri+i*17);}
+  for(let i=0;i<Math.round(R*R*.3*1.4*1.05*KN);i++){const a=hsh(ri+i*13+3)*6.283,d=(RT*.98+hsh(ri+i*7)*RT*.4)*poli(a);casa(c,Math.cos(a)*d,Math.sin(a)*d,.85*KS,ri+i*19+3);}
  }else{ /* reggia di casata */
   mura(c,Math.max(1.6*KS,R*.55*KS),12,.7*KS,0,3);
   pezzo('box',c,0,1*KS,0,1.3*KS,2*KS,1.3*KS,0,0xa9b2bd);pezzo('cono',c,0,2.55*KS,0,1.1*KS,1.1*KS,1.1*KS,.785,0x3a4866);
   [[.75,.75],[-.75,-.75]].forEach(([x,z])=>torre(c,x*KS,z*KS,.34*KS,2.4*KS,0x3a4866));
   for(let i=0;i<Math.round(R*R*.6*KN);i++){const a=hsh(ri+i*11)*6.283,d=R*.4+hsh(ri+i*5)*R*.6;casa(c,Math.cos(a)*d,Math.sin(a)*d,.85*KS,ri+i*17);}
  }}
-function borgo(h,i){const c={x:h[0],y:h[1],z:h[2]};for(let k=0;k<8;k++){const a=hsh(i*31+k)*6.283,d=.3+hsh(i*31+k+9)*1.1;casa(c,Math.cos(a)*d,Math.sin(a)*d,.7*.6,i*53+k*7);}}
+function borgo(h,i){const c={x:h[0],y:h[1],z:h[2]};for(let k=0;k<10;k++){const a=hsh(i*31+k)*6.283,d=(.3+hsh(i*31+k+9)*1.1)*.775;casa(c,Math.cos(a)*d,Math.sin(a)*d,.7*.6*.8,i*53+k*7);}}
 function costruisci(){
  const fg=new THREE.CylinderGeometry(1,1,1,3);fg.rotateZ(Math.PI/2);fg.rotateX(-Math.PI/2);fg.translate(0,.5,0);fg.scale(1,1/1.5,1/1.732);
  const sg=new THREE.CylinderGeometry(1,1,1,24,1,false,0,Math.PI);
@@ -447,7 +448,7 @@ function alberiScuri(T){const COL=[0x2e2a52,0x3a2e5e,0x24406a,0x2a5a6a,0x4a3a7a]
  const A=new THREE.InstancedMesh(gT,new THREE.MeshStandardMaterial({color:0x2a2026,flatShading:true}),T.length),B=new THREE.InstancedMesh(gC,mC,T.length);
  T.forEach((t,i)=>B.setColorAt(i,COL[t[4]]));A.castShadow=B.castShadow=true;B.receiveShadow=true;if(LEGGERA){A.count=B.count=Math.ceil(T.length*.5);}CUR.add(A);CUR.add(B);
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
- AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i*1.7);sc.set(t[3]*.7,t[3]*1.15*.7,t[3]*.7);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);});
+ AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i*1.7);sc.set(t[3]*.56,t[3]*1.15*.56,t[3]*.56);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);});
   A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();B.computeBoundingSphere();});}
 /* grotta sotto il bordo nord (portale del Thrax, segreto: solo una grotta qualsiasi) */
 function thraxPortale(X){const g=new THREE.Mesh(new THREE.SphereGeometry(7,16,10),new THREE.MeshBasicMaterial({color:0x07040c}));g.scale.set(1.3,.8,1);
