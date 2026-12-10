@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Continente Ardente — Mappa 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../font/fonts.css">
 <style>
 /* VOICE: atlante di campagna, scuro e solenne come il sito di The Careless Journey
    IDEA: un plastico sospeso nel vuoto, che giri con le mani
@@ -83,14 +82,13 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 
 <script>/* sul sito vero i tempi e le rotte dei viaggi si prendono direttamente dalla Mappa del Mondo (dati/viaggi.js) */
 if(location.hostname==='zzago-dm.github.io')document.write('<script src="/careless-journey/dati/viaggi.js"><\/script><script>try{window.__VG_LIVE={L:VG_LUOGHI,V:VG_VIAGGI,C:VG_CIELO}}catch(e){}<\/script>');</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"../../lib/three/three.module.js","three/addons/":"../../lib/three/addons/"}}</script>
 <script>window.SOLO_ISOLA='ardente';</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 {
 const $=s=>document.querySelector(s);
-
 
 /* ---------- scena ---------- */
 const cv=$('#scena');
