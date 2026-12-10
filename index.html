@@ -770,15 +770,17 @@ function vola_nave(da,a,e0,e1,poi){if(!NAVE.g)return;
  NAVE.anim={curva:curvaViaggio(da,a),e0,e1,t0:performance.now(),dur:Math.min(16,4+g*.9)*1000*Math.abs(e1-e0)*2,giraPrima:gira,poi};gira=false;volo=null;ctl.enabled=false;}
 function fineVolo(){const v=NAVE.anim;if(!v)return;const tf=v.curva.getTangentAt(Math.min(.98,Math.max(.02,v.e1)));
  NAVE.dir=Math.atan2(tf.x*(v.e1>v.e0?1:-1),tf.z*(v.e1>v.e0?1:-1));NAVE.anim=null;ctl.enabled=true;gira=v.giraPrima;mettiNave();if(v.poi)v.poi();}
-const _tg=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3();
+const _tg=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3(),_up=new THREE.Vector3();
 function passoNave(t,dt){if(!NAVE.g)return;const v=NAVE.anim;
  if(!v){NAVE.g.position.y=NAVE.y+Math.sin(t*1.1)*.12;return;}
  const k=Math.min(1,(performance.now()-v.t0)/v.dur),ee=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,e=v.e0+(v.e1-v.e0)*ee,av=v.e1>v.e0?1:-1;
  const p=v.curva.getPointAt(e),tg=v.curva.getTangentAt(Math.min(.999,Math.max(.001,e))).multiplyScalar(av);NAVE.g.position.copy(p);
  NAVE.g.lookAt(W.localToWorld(_tg.copy(p).add(tg)));   /* la prua guarda sempre dove sta andando */
  const tg2=v.curva.getTangentAt(Math.min(.999,Math.max(.001,e+.02*av))).multiplyScalar(av);NAVE.g.rotateZ(-THREE.MathUtils.clamp((tg.x*tg2.z-tg.z*tg2.x)*25,-.35,.35));
- W.localToWorld(_cp.copy(p));_cd.copy(tg).setY(0).normalize();const tw=_cd.clone().applyQuaternion(W.quaternion);
- const want=_cp.clone().addScaledVector(tw,-7).add(new THREE.Vector3(0,3,0));cam.position.lerp(want,1-Math.exp(-dt*2.5));ctl.target.lerp(_cp,1-Math.exp(-dt*6));
+ /* telecamera agganciata alla nave: il bersaglio è sempre la nave, solo la direzione da cui la guardiamo si gira piano */
+ W.localToWorld(_cp.copy(p));_cd.copy(tg).setY(0).normalize().applyQuaternion(W.quaternion);
+ if(!v.dir)v.dir=_cd.clone();else v.dir.lerp(_cd,1-Math.exp(-dt*1.5)).normalize();
+ ctl.target.copy(_cp);cam.position.copy(_cp).addScaledVector(v.dir,-26).add(_up.set(0,11,0));
  if(k>=1)fineVolo();}
 /* pannello: lo stesso della Mappa del Mondo del sito */
 function vgSuono(){}
