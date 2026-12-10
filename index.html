@@ -51,16 +51,39 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 .et.regione{font:700 13px Cinzel,serif;color:#fff6dc;background:rgba(20,14,8,.62);padding:3px 8px;border-radius:6px;border:1px solid rgba(216,184,100,.45)}
 .et.regione::after{display:none}
 .et::after{content:"";display:block;width:1px;height:10px;margin:2px auto 0;background:currentColor;opacity:.6}
-#viaggi{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:7;background:var(--panel);border:1px solid rgba(216,184,100,.5);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px);display:none}
-#viaggi h2{margin:0 0 4px;font:700 20px/1.15 Cinzel,serif;color:var(--gold)}
-#viaggi p{margin:0 0 8px;color:#c8d0dc;font-size:13.5px;font-family:Georgia,serif}#viaggi p b{color:#fff3cf}
-#viaggi .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-#viaggi .chips button,#viaggi .salpa{font:600 12px Cinzel,serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:6px 10px;min-height:34px;cursor:pointer}
-#viaggi .chips button.on{border-color:var(--gold);color:var(--gold)}
-#viaggi .mete button{border-color:rgba(95,232,224,.45)}#viaggi .mete i{font:italic 400 11px Georgia,serif;color:var(--dim);margin-left:4px}
-#viaggi .salpa{border-color:var(--gold);color:var(--gold)}
-#viaggi .chiudi{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;min-height:32px;min-width:32px}
-#viaggi small{color:var(--dim);font-size:11.5px}
+/* pannello dei viaggi: lo stesso della Mappa del Mondo del sito (css/26-viaggi.css) */
+#viaggi{--gold-rgb:200,168,75;--gold2:#e8c96a;--gold3:#c8a84b;--text:#e8e0d0;--text2:#a89f8c;--border:rgba(200,168,75,.22);--vbg:#0b0d13;
+ position:fixed;left:14px;top:78px;z-index:7;width:290px;max-width:calc(100% - 28px);max-height:calc(100% - 150px);overflow-y:auto;display:none;
+ background:rgba(10,12,18,.9);border:1px solid var(--border);box-shadow:0 14px 40px rgba(0,0,0,.6);padding:.75rem .8rem .85rem;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ font-family:"Crimson Pro",Georgia,serif;color:var(--text);animation:vgIn .25s ease}
+@keyframes vgIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#btn-viaggi .vg-tdove{color:#a89f8c;letter-spacing:.04em;font-weight:400}#btn-viaggi.on{border-color:#c8a84b;color:#e8c96a}
+#viaggi .vg-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.7rem;padding-bottom:.55rem;border-bottom:1px solid var(--border)}
+#viaggi .vg-tit{font-family:Cinzel,serif;font-size:.86rem;letter-spacing:.08em;color:var(--gold2)}
+#viaggi .vg-x{width:32px;height:32px;background:transparent;border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:.85rem}
+#viaggi .vg-x:hover{color:var(--gold2);border-color:var(--gold3)}
+#viaggi .vg-stato{font-size:1rem;margin-bottom:.75rem}#viaggi .vg-stato b{color:var(--gold2);font-weight:600}
+#viaggi .vg-k{font-family:Cinzel,serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold3);margin-right:.25rem}
+#viaggi .vg-tratta{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;margin-top:.35rem}#viaggi .vg-freccia{color:var(--gold3);padding-left:.4rem;line-height:1}
+#viaggi .vg-f{display:block;margin-bottom:.65rem}
+#viaggi .vg-f>span{display:block;font-family:Cinzel,serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);margin-bottom:.3rem}
+#viaggi select{width:100%;min-height:40px;background:var(--vbg);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:1rem;padding:.35rem .5rem;cursor:pointer;outline:none}
+#viaggi select:focus{border-color:var(--gold3)}
+#viaggi .vg-cieli{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+#viaggi .vg-cielo{display:flex;align-items:center;gap:.4rem;min-height:40px;padding:.35rem .5rem;background:var(--vbg);border:1px solid var(--border);color:var(--text2);font-family:inherit;font-size:.95rem;text-align:left;cursor:pointer;line-height:1.15}
+#viaggi .vg-cielo:hover{color:var(--text);border-color:rgba(var(--gold-rgb),.4)}
+#viaggi .vg-cielo.on{color:var(--gold2);border-color:var(--gold3);background:rgba(var(--gold-rgb),.1)}
+#viaggi .vg-ris{margin:.3rem 0 .8rem;padding:.7rem .75rem;border:1px dashed rgba(var(--gold-rgb),.22);text-align:center}
+#viaggi .vg-ris.on{border-style:solid;border-color:rgba(var(--gold-rgb),.35);background:rgba(var(--gold-rgb),.06)}
+#viaggi .vg-gg{font-family:"Cinzel Decorative",Cinzel,serif;font-size:1.35rem;color:var(--gold2);line-height:1.15}
+#viaggi .vg-sub{font-family:Cinzel,serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);margin-top:.2rem}
+#viaggi .vg-nota{font-size:.92rem;color:var(--text2);font-style:italic;margin-top:.4rem}#viaggi .vg-vuoto{font-size:.92rem;color:var(--text2);font-style:italic}
+#viaggi .vg-btns{display:flex;gap:.45rem;flex-wrap:wrap}
+#viaggi .vg-b{flex:1;min-height:42px;font-family:Cinzel,serif;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;padding:.5rem .7rem;background:transparent;border:1px solid var(--border);color:var(--text2);cursor:pointer;white-space:nowrap}
+#viaggi .vg-b:hover:not(:disabled){color:var(--gold2);border-color:var(--gold3)}
+#viaggi .vg-b.vg-prim{color:var(--gold2);border-color:var(--gold3);background:rgba(var(--gold-rgb),.12)}
+#viaggi .vg-b:disabled{opacity:.4;cursor:default}
+@media(max-width:700px){#viaggi{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;max-height:62vh}}
 
 .aiuto{position:fixed;left:14px;bottom:14px;z-index:3;color:#f4f8fc;text-shadow:0 1px 4px #1a2a44;font-size:11.5px;max-width:260px;pointer-events:none}
 @media(max-width:600px){.aiuto{display:none}.top p{max-width:52vw}.cmd input{width:84px}}
@@ -71,6 +94,8 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 <div class="cmd">
   <button id="mondo">⟵ Mondo</button>
   <button id="btn-viaggi">⛵ Viaggi</button>
+  <button id="notte" aria-pressed="false">Notte: no</button>
+  <button id="qualita" aria-pressed="true">Qualità: alta</button>
   <button id="giro" aria-pressed="true">Rotazione: sì</button>
   <button id="rilievi" aria-pressed="true">Rilievi: sì</button>
   <button id="vista" aria-pressed="false">Vista: fisica</button>
@@ -89,26 +114,30 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 {
 const $=s=>document.querySelector(s);
 
+
 /* ---------- scena ---------- */
 const cv=$('#scena');
-const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const MOBILE=matchMedia('(pointer: coarse)').matches;
+/* qualità: «alta» (ombre, bordi lisci, tutti gli alberi) o «leggera» (per i telefoni e i computer meno potenti) */
+let QUAL=null;try{QUAL=localStorage.getItem('tcj-m3d-qualita');}catch(e){}
+const LEGGERA=QUAL?QUAL==='leggera':MOBILE;
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:!LEGGERA});
+ren.setPixelRatio(LEGGERA?1:Math.min(devicePixelRatio,2));
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
-const MOBILE=matchMedia('(pointer: coarse)').matches;   /* sul telefono niente ombre, per restare leggeri */
-ren.shadowMap.enabled=!MOBILE;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ren.shadowMap.enabled=!LEGGERA;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc4ee);
 scene.fog=new THREE.Fog(0xb9dcf4,3200,7600);
 const cam=new THREE.PerspectiveCamera(38,1,1,30000);
 const VERT=innerHeight>innerWidth*1.1;   /* telefono in verticale: il mondo si mette per lungo */
-const CASA=VERT?new THREE.Vector3(1750,1500,0).multiplyScalar(Math.min(2,Math.max(1,.82*innerHeight/innerWidth))):new THREE.Vector3(0,1150,1600);cam.position.copy(CASA);
+const CASA=VERT?new THREE.Vector3(1750,1500,0).multiplyScalar(1.25*Math.min(2,Math.max(1,.82*innerHeight/innerWidth))):new THREE.Vector3(0,1150,1600).multiplyScalar(1.25);cam.position.copy(CASA);
 const ctl=new OrbitControls(cam,cv);
-ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=12;ctl.maxDistance=5200;ctl.maxPolarAngle=Math.PI*.88;ctl.target.set(0,0,0);
+ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=12;ctl.maxDistance=6500;ctl.maxPolarAngle=Math.PI*.88;ctl.target.set(0,0,0);
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',size);size();
 
-scene.add(new THREE.HemisphereLight(0xdcecff,0x8a96a8,1.2));
+const emi=new THREE.HemisphereLight(0xdcecff,0x8a96a8,1.2);scene.add(emi);
 const sole=new THREE.DirectionalLight(0xfff4e2,2.3);sole.position.set(-900,1100,600);scene.add(sole);scene.add(sole.target);
-sole.castShadow=!MOBILE;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-.0004;sole.shadow.normalBias=.6;
+sole.castShadow=!LEGGERA;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-.0004;sole.shadow.normalBias=.6;
 const luceM=new THREE.PointLight(0x6fa8b8,1.0,1200,1.2);scene.add(luceM);
 
 /* colori del cielo per isola: [alto, orizzonte, basso] */
@@ -120,13 +149,23 @@ const CIELI={   /* colori presi dalle immagini del gioco nella cartella ISOLE */
  oscuro:[[.2,.04,.42],[.52,.26,.74],[.31,.11,.56]],       /* viola intenso, come "Shadow isle": l'Aether oscuro nasconde Lyra */
  ardente:[[.78,.44,.24],[.96,.68,.44],[.86,.53,.32]],     /* arancio sbiadito, come "fire isle" */
  terrestre:null, ramsgate:null};
+/* di notte: cieli scuri, ognuno con la sua sfumatura */
+const CIELI_N={
+ base:[[.01,.02,.07],[.07,.11,.22],[.03,.05,.13]],
+ glaciale:[[.03,.06,.14],[.15,.24,.35],[.07,.12,.22]],     /* notte di ghiaccio */
+ radiante:[[.05,.04,.13],[.21,.17,.33],[.1,.08,.2]],       /* lilla scuro */
+ folgorante:[[.02,.04,.12],[.1,.16,.33],[.04,.08,.2]],     /* blu elettrico, con le luci di Ostia */
+ oscuro:[[.05,.01,.11],[.2,.06,.3],[.1,.03,.18]],          /* viola profondo */
+ ardente:[[.07,.02,.02],[.32,.11,.05],[.16,.05,.03]],      /* braci */
+ terrestre:null, ramsgate:null};
+let NOTTE=false;try{NOTTE=localStorage.getItem('tcj-m3d-notte')==='1';}catch(e){}
 const CIELO={alto:{value:new THREE.Color()},oriz:{value:new THREE.Color()},basso:{value:new THREE.Color()}};
-const NUVOLE=[],BIANCO=new THREE.Color(1,1,1);let cieloT0=0,cieloDa=null,cieloA=CIELI.base,cieloT=1;
-function cieloVerso(n){cieloDa=[CIELO.alto.value.clone(),CIELO.oriz.value.clone(),CIELO.basso.value.clone()];cieloA=(n&&CIELI[n])||CIELI.base;cieloT=0;cieloT0=performance.now();}
+const NUVOLE=[],BIANCO=new THREE.Color(1,1,1);let cieloT0=0,cieloDa=null,cieloA=(NOTTE?CIELI_N:CIELI).base,cieloT=1;
+function cieloVerso(n){cieloDa=[CIELO.alto.value.clone(),CIELO.oriz.value.clone(),CIELO.basso.value.clone()];const T_=NOTTE?CIELI_N:CIELI;cieloA=(n&&T_[n])||T_.base;cieloT=0;cieloT0=performance.now();}
 function cieloPasso(dt){if(cieloT>=1&&cieloDa)return;cieloT=cieloDa?Math.min(1,(performance.now()-cieloT0)/1600):1;const A=cieloA;
  ['alto','oriz','basso'].forEach((k,i)=>{const c=new THREE.Color(...A[i]);if(cieloDa)CIELO[k].value.copy(cieloDa[i]).lerp(c,cieloT);else CIELO[k].value.copy(c);});
  scene.fog.color.copy(CIELO.oriz.value);scene.background.copy(CIELO.oriz.value);
- NUVOLE.forEach(s=>s.material.color.copy(BIANCO).lerp(CIELO.oriz.value,.55));}
+ NUVOLE.forEach(s=>s.material.color.copy(BIANCO).lerp(CIELO.oriz.value,NOTTE?.88:.55));}
 /* cielo di giorno: cupola a sfumatura (azzurro intenso in alto, chiaro all'orizzonte) e nuvole sotto le isole */
 {const g=new THREE.SphereGeometry(8000,32,20);
  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
@@ -144,6 +183,24 @@ function cieloPasso(dt){if(cieloT>=1&&cieloDa)return;cieloT=cieloDa?Math.min(1,(
  for(let i=0;i<46;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.12+Math.random()*.12}));   /* veli di foschia fra le isole */
   const a=Math.random()*6.283,r=380+Math.random()*1300;s.position.set(Math.cos(a)*r,-40-Math.random()*60,Math.sin(a)*r);const sc=180+Math.random()*260;s.scale.set(sc,sc*.35,1);scene.add(s);NUVOLE.push(s);}}
 
+
+/* ---------- notte: stelle, luce di luna, città illuminate ---------- */
+const STELLE=(()=>{const n=2600,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random(),v=Math.random()*.95+.05,a=u*6.283,y=v,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*7600,y*7600-600,Math.sin(a)*r*7600],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ const s=new THREE.Points(g,new THREE.PointsMaterial({color:0xeaf0ff,size:1.8,sizeAttenuation:false,transparent:true,opacity:.85,fog:false,depthWrite:false}));s.renderOrder=0;scene.add(s);return s;})();
+const LUCI=[];
+const texLuce=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'rgba(255,236,190,.95)');g.addColorStop(.25,'rgba(255,196,110,.55)');g.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(k);})();
+function luceCitta(c,d){const L=d.step*Math.max(d.nx,d.ny),s=L*(c.cap?.07:.035);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:texLuce,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));
+ m.scale.set(s,s*.55,1);CUR.add(m);LUCI.push(m);m.visible=NOTTE;AGG.push(()=>m.position.set(c.x,c.y*EX+s*.08,c.z));}
+function applicaNotte(){STELLE.visible=NOTTE;LUCI.forEach(m=>m.visible=NOTTE);
+ emi.intensity=NOTTE?.32:1.2;emi.color.set(NOTTE?0x6a7ab4:0xdcecff);emi.groundColor.set(NOTTE?0x161a26:0x8a96a8);
+ sole.intensity=NOTTE?.55:2.3;sole.color.set(NOTTE?0xa8b8ff:0xfff4e2);ren.toneMappingExposure=NOTTE?1.3:1.05;
+ const b=$('#notte');b.textContent='Notte: '+(NOTTE?'sì':'no');b.setAttribute('aria-pressed',NOTTE);
+ cieloVerso(fuoco?fuoco.d.name:(SOLO?SOLO:null));}
+$('#notte').onclick=()=>{NOTTE=!NOTTE;try{localStorage.setItem('tcj-m3d-notte',NOTTE?'1':'0');}catch(e){}applicaNotte();};
+{const b=$('#qualita');b.textContent='Qualità: '+(LEGGERA?'leggera':'alta');b.setAttribute('aria-pressed',!LEGGERA);
+ b.onclick=()=>{try{localStorage.setItem('tcj-m3d-qualita',LEGGERA?'alta':'leggera');}catch(e){}location.reload();};}
 /* ---------- Maelstrom: clessidra di correnti ---------- */
 function bagliore(c1){const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.2,c1);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(k);}
 const MAEL=new THREE.Group();scene.add(MAEL);
@@ -272,13 +329,24 @@ function abeti(T){
  const g0=new THREE.CylinderGeometry(.12,.15,.7,5);g0.translate(0,.35,0);
  const mk=(geo,c)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1}),T.length);const b=new THREE.Color(c),cc=new THREE.Color();
   for(let i=0;i<T.length;i++)m.setColorAt(i,cc.copy(b).offsetHSL((hsh(i*3)-.5)*.04,(hsh(i*5)-.5)*.15,(hsh(i*7)-.5)*.12));   /* ogni albero un po' diverso */
-  m.castShadow=true;m.receiveShadow=true;CUR.add(m);return m;};
+  m.castShadow=true;m.receiveShadow=true;if(LEGGERA)m.count=Math.ceil(T.length*.5);CUR.add(m);return m;};
  const A=mk(g1,0x2f4b40),B=mk(g2,0x3d5c4f),C=mk(g0,0x4a3a2e);
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
- AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i);sc.setScalar(t[3]*.9);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);C.setMatrixAt(i,m);});
+ AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i);sc.setScalar(t[3]*.9*.7);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);C.setMatrixAt(i,m);});
   A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=C.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();});
 }
 
+/* ---------- laghi e fiumi (scavati nel terreno dal generatore) ---------- */
+function acque(A){const gelo=!!A.gelo,M=new THREE.MeshStandardMaterial({color:new THREE.Color(A.col),roughness:gelo?.35:.12,metalness:gelo?.05:.25,transparent:true,opacity:gelo?.94:.82,
+  emissive:new THREE.Color(A.col),emissiveIntensity:gelo?.08:.12,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+ A.laghi.forEach(l=>{const sh=new THREE.Shape(l.p.map(([x,z])=>new THREE.Vector2(x,-z)));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,M);m.receiveShadow=true;CUR.add(m);AGG.push(()=>{m.position.y=l.y*EX+.04;});});
+ A.fiumi.forEach(F=>{const n=F.length,pos=new Float32Array(n*2*3),ix=[];
+  for(let i=0;i<n-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(ix);
+  const m=new THREE.Mesh(g,M);m.receiveShadow=true;CUR.add(m);
+  AGG.push(()=>{for(let i=0;i<n;i++){const p=F[i],q=F[Math.min(n-1,i+1)],o=F[Math.max(0,i-1)];let dx=q[0]-o[0],dz=q[2]-o[2];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+    const w=p[3]/2,y=p[1]*EX+.05;pos.set([p[0]-dz*w,y,p[2]+dx*w],i*6);pos.set([p[0]+dz*w,y,p[2]-dx*w],i*6+3);}g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();});});}
 /* ---------- città ---------- */
 const PEZZI=[];   /* [tipo, cx, cy, cz, lx, ly, lz, sx, sy, sz, rot, colore] */
 function pezzo(t,c,lx,ly,lz,sx,sy,sz,rot,colr,ex=1){PEZZI.push([t,c.x,c.y,c.z,lx,ly,lz,sx,sy,sz,rot,colr,ex]);}
@@ -286,26 +354,28 @@ function casa(c,x,z,s,ri){const w=(.55+hsh(ri)*.4)*s,dd=(.45+hsh(ri+1)*.4)*s,h=(
  pezzo('box',c,x,h/2,z,w,h,dd,r,hsh(ri+4)<.5?0xd9d0c3:0xc8bfb2);
  pezzo('tetto',c,x,h+.32*s,z,w*.78,.64*s,dd*.78,r+.785,hsh(ri+5)<.6?0x4b5a74:0x5a4640);}
 function torre(c,x,z,r,h,tet){pezzo('cil',c,x,h/2,z,r,h,r,0,0x9aa3ae);pezzo('cono',c,x,h+r*1.1,z,r*1.25,r*2.2,r*1.25,0,tet);}
+let MS=1;   /* grandezza delle torri sulle mura */
 function mura(c,R,nseg,h,tw,ogni){for(let i=0;i<nseg;i++){const a=i/nseg*6.283,a2=(i+1)/nseg*6.283;const x=(Math.cos(a)+Math.cos(a2))/2*R,z=(Math.sin(a)+Math.sin(a2))/2*R,l=2*R*Math.sin(Math.PI/nseg)+.05;
- pezzo('box',c,x,h/2,z,l,h,.35,-(a+a2)/2+Math.PI/2,0x8d96a2);if(i%ogni===0)torre(c,Math.cos(a)*R,Math.sin(a)*R,.42,h*1.7,0x3e4c66);}}
-function citta(C){const c={x:C.x,y:C.y,z:C.z},R=C.r;let ri=Math.floor(C.x*97+C.z*13)>>>0;
+ pezzo('box',c,x,h/2,z,l,h,.35,-(a+a2)/2+Math.PI/2,0x8d96a2);if(i%ogni===0)torre(c,Math.cos(a)*R,Math.sin(a)*R,.42*MS,h*1.7,0x3e4c66);}}
+function citta(C){const c={x:C.x,y:C.y,z:C.z},R=C.r*.85;let ri=Math.floor(C.x*97+C.z*13)>>>0;
+ const KS=.6,KN=1.8;MS=KS;   /* strutture più piccole del 40%, città più raccolte (−15%) e più fitte */
  if(C.cap){ /* NetherWinter: mura, castello dei Silver, quartieri */
-  const k=Math.min(2,R/11);
+  const k=Math.min(2,C.r/11)*KS;
   const kc=k*.77;   /* castello dei Silver: più piccolo */
   const RT=R*1.1;   /* territorio della città: 10% più ampio */
-  mura(c,RT*.92,44,1.3,0,3);
+  mura(c,RT*.92,44,1.3*KS,0,3);
   pezzo('box',c,0,.9*kc,0,3.6*kc,1.8*kc,3.6*kc,0,0x9aa3ae);pezzo('box',c,0,2.6*kc,0,1.8*kc,5.2*kc,1.8*kc,0,0xa9b2bd);pezzo('cono',c,0,6.1*kc,0,1.6*kc,1.9*kc,1.6*kc,.785,0x3a4866);
   [[1.6,1.6],[-1.6,1.6],[1.6,-1.6],[-1.6,-1.6]].forEach(([x,z])=>torre(c,x*kc,z*kc,.55*kc,3.6*kc,0x3a4866));
   mura(c,3.1*kc,14,.9*kc,0,3);
-  const ni=Math.round(R*R*1.2*1.4*1.05);for(let i=0;i<ni;i++){const a=hsh(ri+i*11)*6.283,d=3.6*kc+Math.sqrt(hsh(ri+i*11+5))*(RT*.86-3.6*kc);casa(c,Math.cos(a)*d,Math.sin(a)*d,1,ri+i*17);}
-  for(let i=0;i<Math.round(R*R*.3*1.4*1.05);i++){const a=hsh(ri+i*13+3)*6.283,d=RT*.98+hsh(ri+i*7)*RT*.45;casa(c,Math.cos(a)*d,Math.sin(a)*d,.85,ri+i*19+3);}
+  const ni=Math.round(R*R*1.2*1.4*1.05*KN);for(let i=0;i<ni;i++){const a=hsh(ri+i*11)*6.283,d=3.6*kc+Math.sqrt(hsh(ri+i*11+5))*(RT*.86-3.6*kc);casa(c,Math.cos(a)*d,Math.sin(a)*d,KS,ri+i*17);}
+  for(let i=0;i<Math.round(R*R*.3*1.4*1.05*KN);i++){const a=hsh(ri+i*13+3)*6.283,d=RT*.98+hsh(ri+i*7)*RT*.4;casa(c,Math.cos(a)*d,Math.sin(a)*d,.85*KS,ri+i*19+3);}
  }else{ /* reggia di casata */
-  mura(c,Math.max(1.6,R*.55),12,.7,0,3);
-  pezzo('box',c,0,1,0,1.3,2,1.3,0,0xa9b2bd);pezzo('cono',c,0,2.55,0,1.1,1.1,1.1,.785,0x3a4866);
-  [[.75,.75],[-.75,-.75]].forEach(([x,z])=>torre(c,x,z,.34,2.4,0x3a4866));
-  for(let i=0;i<Math.round(R*R*.6);i++){const a=hsh(ri+i*11)*6.283,d=R*.62+hsh(ri+i*5)*R*.7;casa(c,Math.cos(a)*d,Math.sin(a)*d,.85,ri+i*17);}
+  mura(c,Math.max(1.6*KS,R*.55*KS),12,.7*KS,0,3);
+  pezzo('box',c,0,1*KS,0,1.3*KS,2*KS,1.3*KS,0,0xa9b2bd);pezzo('cono',c,0,2.55*KS,0,1.1*KS,1.1*KS,1.1*KS,.785,0x3a4866);
+  [[.75,.75],[-.75,-.75]].forEach(([x,z])=>torre(c,x*KS,z*KS,.34*KS,2.4*KS,0x3a4866));
+  for(let i=0;i<Math.round(R*R*.6*KN);i++){const a=hsh(ri+i*11)*6.283,d=R*.4+hsh(ri+i*5)*R*.6;casa(c,Math.cos(a)*d,Math.sin(a)*d,.85*KS,ri+i*17);}
  }}
-function borgo(h,i){const c={x:h[0],y:h[1],z:h[2]};for(let k=0;k<5;k++){const a=hsh(i*31+k)*6.283,d=.4+hsh(i*31+k+9)*1.4;casa(c,Math.cos(a)*d,Math.sin(a)*d,.7,i*53+k*7);}}
+function borgo(h,i){const c={x:h[0],y:h[1],z:h[2]};for(let k=0;k<8;k++){const a=hsh(i*31+k)*6.283,d=.3+hsh(i*31+k+9)*1.1;casa(c,Math.cos(a)*d,Math.sin(a)*d,.7*.6,i*53+k*7);}}
 function costruisci(){
  const fg=new THREE.CylinderGeometry(1,1,1,3);fg.rotateZ(Math.PI/2);fg.rotateX(-Math.PI/2);fg.translate(0,.5,0);fg.scale(1,1/1.5,1/1.732);
  const sg=new THREE.CylinderGeometry(1,1,1,24,1,false,0,Math.PI);
@@ -371,9 +441,9 @@ function alberiScuri(T){const COL=[0x2e2a52,0x3a2e5e,0x24406a,0x2a5a6a,0x4a3a7a]
  const mC=new THREE.MeshStandardMaterial({flatShading:true,roughness:.8});
  mC.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance+=vColor.rgb*0.35;\n#endif');};
  const A=new THREE.InstancedMesh(gT,new THREE.MeshStandardMaterial({color:0x2a2026,flatShading:true}),T.length),B=new THREE.InstancedMesh(gC,mC,T.length);
- T.forEach((t,i)=>B.setColorAt(i,COL[t[4]]));A.castShadow=B.castShadow=true;B.receiveShadow=true;CUR.add(A);CUR.add(B);
+ T.forEach((t,i)=>B.setColorAt(i,COL[t[4]]));A.castShadow=B.castShadow=true;B.receiveShadow=true;if(LEGGERA){A.count=B.count=Math.ceil(T.length*.5);}CUR.add(A);CUR.add(B);
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
- AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i*1.7);sc.set(t[3],t[3]*1.15,t[3]);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);});
+ AGG.push(()=>{T.forEach((t,i)=>{q.setFromAxisAngle(up,i*1.7);sc.set(t[3]*.7,t[3]*1.15*.7,t[3]*.7);p.set(t[0],t[1]*EX-.2,t[2]);m.compose(p,q,sc);A.setMatrixAt(i,m);B.setMatrixAt(i,m);});
   A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();B.computeBoundingSphere();});}
 /* grotta sotto il bordo nord (portale del Thrax, segreto: solo una grotta qualsiasi) */
 function thraxPortale(X){const g=new THREE.Mesh(new THREE.SphereGeometry(7,16,10),new THREE.MeshBasicMaterial({color:0x07040c}));g.scale.set(1.3,.8,1);
@@ -384,7 +454,7 @@ function texLuna(c0,c1,ombra){const c=document.createElement('canvas');c.width=c
  const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,c0);g.addColorStop(.62,c1);g.addColorStop(.7,c1.replace(',1)',',.35)'));g.addColorStop(1,c1.replace(',1)',',0)'));
  x.fillStyle=g;x.fillRect(0,0,256,256);x.fillStyle=ombra;
  [[100,95,18],[150,140,24],[115,165,12],[165,90,10],[85,135,9]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,6.283);x.fill();});return new THREE.CanvasTexture(c);}
-function lune(K){const L=Math.hypot(K.x,K.z)||1,ux=K.x/L,uz=K.z/L,D=L*3.5,R=K.r*.4*2*3.5;
+function lune(K){const L=Math.hypot(K.x,K.z)||1,ux=K.x/L,uz=K.z/L,D=L*3.5*1.15,R=K.r*.4*2*3.5*.6;
  [[1,texLuna('rgba(196,120,255,1)','rgba(118,42,206,1)','rgba(52,10,104,.5)'),'kornos'],[-1,texLuna('rgba(240,236,250,1)','rgba(220,214,236,1)','rgba(150,140,175,.35)'),'lyra']].forEach(([s,t,n])=>{
   const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));m.scale.set(R,R,1);m.position.set(ux*D*s,700,uz*D*s);LUNEG.add(m);LUNE[n]=m;});}
 /* da quale isola si vede quale luna: dalle Oscure solo Kornos, dalle Radianti solo Lyra */
@@ -418,7 +488,8 @@ function strade(R){const mat=new THREE.LineBasicMaterial({color:0x6e5d4a,transpa
 
 /* ---------- etichette ---------- */
 const ET=[],lay=$('#etichette');
-function etichetta(txt,sub,cls,p,isola){const e=document.createElement('div');e.className='et '+cls;e.textContent=txt;if(sub){const i=document.createElement('i');i.textContent=sub;e.appendChild(i);}lay.appendChild(e);ET.push({e,p,isola,cls});}
+let OFF=null;   /* spostamento dell'isola che si sta costruendo (isole più lontane dal Maelstrom) */
+function etichetta(txt,sub,cls,p,isola){if(OFF&&CUR!==W)p={x:p.x+OFF.x,y:p.y,z:p.z+OFF.z};const e=document.createElement('div');e.className='et '+cls;e.textContent=txt;if(sub){const i=document.createElement('i');i.textContent=sub;e.appendChild(i);}lay.appendChild(e);ET.push({e,p,isola,cls});}
 const tv=new THREE.Vector3();
 function etichette(){const vicino=fuoco?fuoco.d.name:null;
  for(const t of ET){let vis;
@@ -443,20 +514,20 @@ function vola(target,dist,pitch){const from={p:cam.position.clone(),t:ctl.target
  const to={t:target.clone(),p:target.clone().add(dir.multiplyScalar(Math.cos(pitch)*dist)).add(new THREE.Vector3(0,Math.sin(pitch)*dist,0))};
  volo={from,to,t0:performance.now(),dur:1700};}
 function mondoPos(v){return v.clone().applyMatrix4(W.matrixWorld);}
-function apri(I){fuoco=I;$('#mondo').style.display='block';ISOLE.forEach(J=>J.grp.visible=J===I);cieloVerso(I.d.name);luneDa(I.d.name);
+function apri(I){const O=I.off||{x:0,z:0};fuoco=I;$('#mondo').style.display='block';ISOLE.forEach(J=>J.grp.visible=J===I);cieloVerso(I.d.name);luneDa(I.d.name);
  const kk=Math.max(1,.95/cam.aspect);vola(mondoPos(I.c),I.r*2.1*kk,cam.aspect<1?1.0:.85);
  const s=$('#scheda'),d=I.d;s.innerHTML='';const h=document.createElement('h2');h.textContent=d.label.n+' ▾';h.style.cursor='pointer';h.onclick=()=>{s.classList.toggle('chiusa');h.textContent=d.label.n+(s.classList.contains('chiusa')?' ▸':' ▾');};s.appendChild(h);
  if(d.cities){const ch=document.createElement('div');ch.className='chips';
-  d.cities.forEach(c=>{const b=document.createElement('button');b.textContent=c.n;if(c.cap)b.className='cap';b.onclick=()=>vola(mondoPos(new THREE.Vector3(c.x,c.y*EX,c.z)),Math.max(c.cap?c.r*3.2:c.r*7,c.cap?(d.pezzi?95:70):(d.pezzi?70:30)),d.pezzi&&!c.cap?.55:.7);ch.appendChild(b);});
-  if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.y<0?vola(mondoPos(new THREE.Vector3(d.lair.x,d.lair.y,d.lair.z)),110,-.3):vola(mondoPos(new THREE.Vector3(d.lair.x,d.lair.y*EX*.5,d.lair.z)),150,.45);ch.appendChild(b);}
-  if(NAVE.g&&!NAVE.viaggio&&NAVE.pos===d.name){const b=document.createElement('button');b.textContent='⛵ La Careless';b.onclick=()=>vola(mondoPos(NAVE.g.position),14,.3);ch.prepend(b);}
+  d.cities.forEach(c=>{const b=document.createElement('button');b.textContent=c.n;if(c.cap)b.className='cap';b.onclick=()=>vola(mondoPos(new THREE.Vector3(c.x+O.x,c.y*EX,c.z+O.z)),Math.max(c.cap?c.r*3.2:c.r*7,c.cap?(d.pezzi?95:70):(d.pezzi?70:30)),d.pezzi&&!c.cap?.55:.7);ch.appendChild(b);});
+  if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.y<0?vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y,d.lair.z+O.z)),110,-.3):vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y*EX*.5,d.lair.z+O.z)),150,.45);ch.appendChild(b);}
+  if(NAVE.g&&!NAVE.anim&&!NAVE.v&&NAVE.pos===d.name){const b=document.createElement('button');b.textContent='⛵ La Careless';b.onclick=()=>vola(mondoPos(NAVE.g.position),6,.3);ch.prepend(b);}
   s.appendChild(ch);const sm=document.createElement('small');sm.textContent='Tocca un nome per avvicinarti. Posizioni prese dalla vista Politica del sito.';s.appendChild(sm);}
  s.style.display='block';}
 function torna(){if(SOLO){apri(ISOLE[0]);return;}fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);
  volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{p:CASA.clone(),t:new THREE.Vector3()},t0:performance.now(),dur:1700};}
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let giu=null;
 cv.addEventListener('pointerdown',e=>giu=[e.clientX,e.clientY]);
-cv.addEventListener('pointerup',e=>{if(NAVE.viaggio||!giu||Math.hypot(e.clientX-giu[0],e.clientY-giu[1])>6)return;
+cv.addEventListener('pointerup',e=>{if(NAVE.anim||!giu||Math.hypot(e.clientX-giu[0],e.clientY-giu[1])>6)return;
  mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,cam);
  const h=ray.intersectObjects(ISOLE.filter(i=>i.grp.visible).map(i=>i.mesh),false)[0];if(h){const I=ISOLE.find(i=>i.mesh===h.object);if(I!==fuoco)apri(I);}});
 ctl.addEventListener('start',()=>{volo=null;});
@@ -588,14 +659,16 @@ function aeronaveVichinga(){
    p.addScaledVector(Nn,Math.sin(Math.PI*u)*Math.sin(Math.PI*v)*gonfia);P.push(p.x,p.y,p.z);uv.push(u,v);}
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i;ix.push(q,q+1,q+n+2,q,q+n+2,q+n+1);}
   const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));ge.setIndex(ix);ge.computeVertexNormals();g.add(new THREE.Mesh(ge,mat));}
- const K7=.7;   /* vele alte più piccole del 30% rispetto alla versione di prima */
+ const K7=.7*.8;   /* vele alte: −30% e poi un altro −20% */
+ const INDIETRO=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/6);   /* alberi e vele inclinati di 30° verso poppa */
  const up=new THREE.Vector3(0,1,0),cime=[];
  for(const s of[-1,1]){
   /* albero laterale: dal tetto di poppa, un po' inclinato verso l'esterno e indietro */
-  const base=V(1125,252,s*6),cima=base.clone().add(new THREE.Vector3(s*.13,.92,-.1));trave(base,cima,m(.55));cime.push(cima);
+  const base=V(1125,252,s*6),cima=base.clone().add(new THREE.Vector3(s*.13,.92*.85,-.1).applyQuaternion(INDIETRO));trave(base,cima,m(.55));cime.push(cima);
   const sn=new THREE.Mesh(new THREE.SphereGeometry(m(1.4),8,6),ferro);sn.position.copy(base);g.add(sn);
   const p=f=>base.clone().lerp(cima,f),fuori=new THREE.Vector3(s,0,0);
-  const A=p(.93),B=p(.97).addScaledVector(fuori,.55*K7).add(new THREE.Vector3(0,.04,-.05)),C=p(.42).addScaledVector(fuori,.48*K7).add(new THREE.Vector3(0,0,-.1)),D=p(.3);
+  const inc=v=>v.applyQuaternion(INDIETRO);
+  const A=p(.93),B=p(.97).add(inc(fuori.clone().multiplyScalar(.55*K7).add(new THREE.Vector3(0,.04,-.05)))),C=p(.55).add(inc(fuori.clone().multiplyScalar(.48*K7).add(new THREE.Vector3(0,0,-.1)))),D=p(.5);
   vela4(A,B,C,D,nera,m(2.2));
   trave(A.clone(),B.clone(),m(.3));                                  /* pennone in cima alla vela */
   /* pennone basso sullo snodo, con la vela-ala */
@@ -612,74 +685,101 @@ let NAVE_TIPO=null;
 function naviFerme(L){if(!NAVE_TIPO)NAVE_TIPO=aeronave();const S=SCALA_NAVE*.8;
  L.forEach(([x,y,z,r])=>{const n=NAVE_TIPO.clone();n.scale.setScalar(S);n.rotation.y=r;CUR.add(n);AGG.push(()=>n.position.set(x,y*EX+S*.42,z));});}
 
-/* ---------- viaggi con l'aeronave: stessi tempi e stesse rotte della Mappa del Mondo del sito ---------- */
-const NAVE={g:null,pos:'ramsgate',c:'sereno',viaggio:null,dati:null,y:0};
-const SCALA_NAVE=2.1;   /* la Careless (le altre navi del mondo sono un po' più piccole) */
+/* ---------- viaggi con la Careless: stesso pannello, stesse rotte, stessi stati della Mappa del Mondo del sito ----------
+   ferma (v nullo): la nave è ormeggiata a s.pos · in viaggio (v = {da, a, c}): la nave è a metà rotta, come sul sito,
+   finché non si preme «Siamo arrivati» (allora vola fino alla meta) o «Annulla viaggio» (torna indietro). */
+const NAVE={g:null,pos:'ramsgate',c:'sereno',v:null,anim:null,dati:null,y:0,sel:{da:'ramsgate',a:'',c:'sereno'}};
+const SCALA_NAVE=2.1*.4;   /* la Careless (le altre navi del mondo sono un po' più piccole) */
 function chiaveNave(){let ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^tcj-vg-./.test(k))ks.push(k);}}catch(e){}
  return ks.length===1?ks[0]:'tcj-vg';}   /* la nave del giocatore di questo dispositivo, come sul sito */
-function leggiNave(){let s=null;try{s=JSON.parse(localStorage.getItem(chiaveNave())||'null');}catch(e){}return s&&typeof s==='object'?s:{};}
-function scriviNave(){const L=NAVE.dati.L[NAVE.pos];try{localStorage.setItem(chiaveNave(),JSON.stringify({pos:NAVE.pos,xy:L.nave.slice(),c:NAVE.c,v:null}));}catch(e){}}
+function leggiNave(){let s=null;try{s=JSON.parse(localStorage.getItem(chiaveNave())||'null');}catch(e){}s=s&&typeof s==='object'?s:{};
+ const L=NAVE.dati.L;if(!L[s.pos])s.pos='ramsgate';if(!NAVE.dati.C.some(c=>c.k===s.c))s.c='sereno';if(s.v&&!(L[s.v.da]&&L[s.v.a]))s.v=null;return s;}
+function scriviNave(){const L=NAVE.dati.L;try{localStorage.setItem(chiaveNave(),JSON.stringify({pos:NAVE.pos,xy:L[NAVE.pos].nave.slice(),c:NAVE.c,v:NAVE.v}));}catch(e){}}
 const loc=(p)=>new THREE.Vector2(p[0]-1050,p[1]-740);   /* coordinate della Mappa del Mondo -> mondo 3D */
 const giuRay=new THREE.Raycaster();
 function quota(x,z){let m=-1e9;const o=new THREE.Vector3();
- for(const[dx,dz]of[[0,0],[7,0],[-7,0],[0,7],[0,-7]]){o.set(x+dx,900,z+dz);W.localToWorld(o);giuRay.set(o,new THREE.Vector3(0,-1,0));
+ for(const[dx,dz]of[[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]]){o.set(x+dx,900,z+dz);W.localToWorld(o);giuRay.set(o,new THREE.Vector3(0,-1,0));
   const h=giuRay.intersectObjects(ISOLE.map(i=>i.mesh),false)[0];if(h)m=Math.max(m,h.point.y);}
  return m>-1e8?m:4;}
-function approdo(k){const p=loc(NAVE.dati.L[k].nave);return new THREE.Vector3(p.x,quota(p.x,p.y)+SCALA_NAVE*.45,p.y);}
-function ormeggia(){if(!NAVE.g||NAVE.viaggio)return;const a=approdo(NAVE.pos);NAVE.g.position.copy(a);NAVE.y=a.y;
- const v=loc(NAVE.dati.L[NAVE.pos].nave);NAVE.g.rotation.set(0,Math.atan2(-v.x,-v.y)+Math.PI/2,0);}   /* di fianco, con la prua lungo la costa */
+function sposta(p,k){const S=NAVE.spost;if(!S)return p;if(k&&S[k])return p.set(p.x+S[k].x,p.y+S[k].z);
+ let sx=0,sz=0,sw=0;for(const n in S){const d2=(p.x-S[n].cx)**2+(p.y-S[n].cz)**2+1,w=1/(d2*d2);sx+=S[n].x*w;sz+=S[n].z*w;sw+=w;}return p.set(p.x+sx/sw,p.y+sz/sw);}
+function approdo(k){const p=sposta(loc(NAVE.dati.L[k].nave),k);return new THREE.Vector3(p.x,quota(p.x,p.y)+SCALA_NAVE*.45,p.y);}
 function giorniViaggio(da,a,c){const V=NAVE.dati.V,v=V[da+'|'+a]||V[a+'|'+da];if(!v)return null;const C=NAVE.dati.C.find(x=>x.k===c)||NAVE.dati.C[0];return Math.ceil(v.giorni*C.per*2-1e-9)/2;}
-function durataTesto(g){if(g==null)return'';const n=Math.floor(g),m=g-n>=.5;if(!n)return'mezza giornata';return n+(n===1?' giorno':' giorni')+(m?' e mezzo':'');}
+function durataTesto(g){if(g==null)return'';const n=Math.floor(g),m=g-n>=.5;if(!n)return'Mezza giornata';return n+(n===1?' giorno':' giorni')+(m?' e mezzo':'');}
 function rottaPunti(da,a){const V=NAVE.dati.V;let v=V[da+'|'+a];if(v)return v.rotta.slice();v=V[a+'|'+da];return v?v.rotta.slice().reverse():null;}
 function curvaViaggio(da,a){
  const A=approdo(da),B=approdo(a),R=rottaPunti(da,a)||[];
- const P=[new THREE.Vector2(A.x,A.z)].concat(R.map(loc),[new THREE.Vector2(B.x,B.z)]);
+ const P=[new THREE.Vector2(A.x,A.z)].concat(R.map(q=>sposta(loc(q))),[new THREE.Vector2(B.x,B.z)]);
  const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+P[i].distanceTo(P[i-1]));const tot=L[L.length-1]||1;
  const crociera=Math.max(A.y,B.y)+28,pts=[],n=Math.max(8,Math.round(tot/30));
  for(let k=0;k<=n;k++){const s=k/n*tot;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/((L[i]-L[i-1])||1),q=P[i-1].clone().lerp(P[i],Math.min(1,Math.max(0,f)));
   const u=s/tot,sal=Math.min(1,u/.16),sce=Math.min(1,(1-u)/.16),ss=t=>t*t*(3-2*t),y=Math.min(A.y+(crociera-A.y)*ss(sal),B.y+(crociera-B.y)*ss(sce));
   pts.push(new THREE.Vector3(q.x,y,q.y));}
  return new THREE.CatmullRomCurve3(pts,false,'centripetal');}
-function salpa(a){if(NAVE.viaggio||a===NAVE.pos)return;const da=NAVE.pos,g=giorniViaggio(da,a,NAVE.c);if(g==null)return;
+/* dove sta la nave quando è ferma o a metà viaggio */
+function mettiNave(){if(!NAVE.g||NAVE.anim)return;
+ if(NAVE.v){const C=curvaViaggio(NAVE.v.da,NAVE.v.a),p=C.getPointAt(.5),tg=C.getTangentAt(.5);NAVE.g.position.copy(p);NAVE.y=p.y;NAVE.g.rotation.set(0,Math.atan2(tg.x,tg.z),0);NAVE.curva=C;return;}
+ const a=approdo(NAVE.pos);NAVE.g.position.copy(a);NAVE.y=a.y;
+ const v=loc(NAVE.dati.L[NAVE.pos].nave);NAVE.g.rotation.set(0,NAVE.dir!=null?NAVE.dir:Math.atan2(-v.x,-v.y)+Math.PI/2,0);}
+const ormeggia=mettiNave;
+/* volo animato lungo la rotta, da e0 a e1 (0 = partenza, 1 = arrivo) */
+function vola_nave(da,a,e0,e1,poi){if(!NAVE.g)return;
  if(fuoco){fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);}
- NAVE.viaggio={da,a,curva:curvaViaggio(da,a),t0:performance.now(),dur:Math.min(24,6+g*1.6)*1000,giraPrima:gira};gira=false;volo=null;ctl.enabled=false;
- pannelloViaggi();}
-function arriva(){const v=NAVE.viaggio;if(!v)return;NAVE.viaggio=null;NAVE.pos=v.a;scriviNave();ormeggia();ctl.enabled=true;gira=v.giraPrima;
- const I=ISOLE.find(i=>i.d.name===v.a);if(I)apri(I);pannelloViaggi();}
+ const g=giorniViaggio(da,a,NAVE.c)||2;
+ NAVE.anim={curva:curvaViaggio(da,a),e0,e1,t0:performance.now(),dur:Math.min(16,4+g*.9)*1000*Math.abs(e1-e0)*2,giraPrima:gira,poi};gira=false;volo=null;ctl.enabled=false;}
+function fineVolo(){const v=NAVE.anim;if(!v)return;const tf=v.curva.getTangentAt(Math.min(.98,Math.max(.02,v.e1)));
+ NAVE.dir=Math.atan2(tf.x*(v.e1>v.e0?1:-1),tf.z*(v.e1>v.e0?1:-1));NAVE.anim=null;ctl.enabled=true;gira=v.giraPrima;mettiNave();if(v.poi)v.poi();}
 const _tg=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3();
-function passoNave(t,dt){if(!NAVE.g)return;const U=NAVE.g.userData;
- U.ali.forEach((a,i)=>{const b=a.userData.rz??(a.userData.rz=a.rotation.z);a.rotation.z=b+(i?-1:1)*Math.sin(t*1.3)*.05;});U.alta.rotation.x=(U.alta.userData.rx??(U.alta.userData.rx=U.alta.rotation.x))+Math.sin(t*.9)*.03;
- const v=NAVE.viaggio;
- if(!v){NAVE.g.position.y=NAVE.y+Math.sin(t*1.1)*.6;return;}
- const k=Math.min(1,(performance.now()-v.t0)/v.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
- const p=v.curva.getPointAt(e),tg=v.curva.getTangentAt(Math.min(.999,e));NAVE.g.position.copy(p);
- NAVE.g.lookAt(_tg.copy(p).add(tg));const tg2=v.curva.getTangentAt(Math.min(.999,e+.02));NAVE.g.rotateZ(-THREE.MathUtils.clamp((tg.x*tg2.z-tg.z*tg2.x)*25,-.35,.35));
- /* la camera segue la nave da dietro e un po' più in alto */
+function passoNave(t,dt){if(!NAVE.g)return;const v=NAVE.anim;
+ if(!v){NAVE.g.position.y=NAVE.y+Math.sin(t*1.1)*.12;return;}
+ const k=Math.min(1,(performance.now()-v.t0)/v.dur),ee=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,e=v.e0+(v.e1-v.e0)*ee,av=v.e1>v.e0?1:-1;
+ const p=v.curva.getPointAt(e),tg=v.curva.getTangentAt(Math.min(.999,Math.max(.001,e))).multiplyScalar(av);NAVE.g.position.copy(p);
+ NAVE.g.lookAt(W.localToWorld(_tg.copy(p).add(tg)));   /* la prua guarda sempre dove sta andando */
+ const tg2=v.curva.getTangentAt(Math.min(.999,Math.max(.001,e+.02*av))).multiplyScalar(av);NAVE.g.rotateZ(-THREE.MathUtils.clamp((tg.x*tg2.z-tg.z*tg2.x)*25,-.35,.35));
  W.localToWorld(_cp.copy(p));_cd.copy(tg).setY(0).normalize();const tw=_cd.clone().applyQuaternion(W.quaternion);
- const want=_cp.clone().addScaledVector(tw,-16).add(new THREE.Vector3(0,7,0));cam.position.lerp(want,1-Math.exp(-dt*2.5));ctl.target.lerp(_cp,1-Math.exp(-dt*6));
- if(k>=1)arriva();}
-function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=NAVE.dati.L,C=NAVE.dati.C;P.innerHTML='';
- const h=document.createElement('h2');h.textContent='⛵ Viaggi';P.appendChild(h);
- const x=document.createElement('button');x.className='chiudi';x.textContent='✕';x.setAttribute('aria-label','Chiudi');x.onclick=()=>{P.style.display='none';};P.appendChild(x);
- const p=document.createElement('p');
- if(NAVE.viaggio){p.innerHTML='In viaggio <b>'+L[NAVE.viaggio.da].da+'</b> <b>'+L[NAVE.viaggio.a].a+'</b>…';P.appendChild(p);
-  const b=document.createElement('button');b.className='salpa';b.textContent='⏩ Arriva subito';b.onclick=()=>{NAVE.viaggio.t0=-1e9;};P.appendChild(b);return;}
- p.innerHTML='⚓ La Careless è ormeggiata <b>'+L[NAVE.pos].a+'</b>. Dove volete andare?';P.appendChild(p);
- const ci=document.createElement('div');ci.className='chips';
- C.forEach(c=>{const b=document.createElement('button');b.textContent=c.icona+' '+c.nome;if(c.k===NAVE.c)b.className='on';b.onclick=()=>{NAVE.c=c.k;pannelloViaggi();};ci.appendChild(b);});
- P.appendChild(ci);
- const de=document.createElement('div');de.className='chips mete';
- Object.keys(L).filter(k=>k!==NAVE.pos).forEach(k=>{const g=giorniViaggio(NAVE.pos,k,NAVE.c);if(g==null)return;const b=document.createElement('button');
-  b.innerHTML=L[k].icona+' '+L[k].nome+' <i>'+durataTesto(g)+'</i>';b.onclick=()=>salpa(k);de.appendChild(b);});
- P.appendChild(de);
- const s=document.createElement('small');s.textContent='Tocca una meta per salpare. I giorni sono quelli di navigazione nel mondo di gioco, come sul sito.';P.appendChild(s);}
+ const want=_cp.clone().addScaledVector(tw,-7).add(new THREE.Vector3(0,3,0));cam.position.lerp(want,1-Math.exp(-dt*2.5));ctl.target.lerp(_cp,1-Math.exp(-dt*6));
+ if(k>=1)fineVolo();}
+/* pannello: lo stesso della Mappa del Mondo del sito */
+function vgSuono(){}
+function opzioniVg(scelto,escludi,vuota){const L=NAVE.dati.L;return(vuota?'<option value="">'+vuota+'</option>':'')+Object.keys(L).filter(k=>k!==escludi).map(k=>'<option value="'+k+'"'+(k===scelto?' selected':'')+'>'+L[k].icona+' '+L[k].nome+'</option>').join('');}
+function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=NAVE.dati.L,C=NAVE.dati.C,S=NAVE.sel,CI=k=>C.find(c=>c.k===k)||C[0];
+ let h='<div class="vg-head"><span class="vg-tit">⛵ Viaggi in nave</span><button type="button" class="vg-x" data-vg="chiudi" aria-label="Chiudi il pannello dei viaggi">✕</button></div>';
+ if(NAVE.anim)h+='<div class="vg-stato"><span class="vg-k">In volo</span> la Careless sta navigando…</div><div class="vg-btns"><button type="button" class="vg-b" data-vg="veloce">⏩ Arriva subito</button></div>';
+ else if(NAVE.v){const c=CI(NAVE.v.c);
+  h+='<div class="vg-stato vg-incorso"><span class="vg-k">In viaggio</span><div class="vg-tratta"><b>'+L[NAVE.v.da].icona+' '+L[NAVE.v.da].nome+'</b><span class="vg-freccia">↓</span><b>'+L[NAVE.v.a].icona+' '+L[NAVE.v.a].nome+'</b></div></div>'+
+   '<div class="vg-ris on"><div class="vg-gg">'+durataTesto(giorniViaggio(NAVE.v.da,NAVE.v.a,NAVE.v.c))+'</div><div class="vg-sub">di navigazione · '+c.icona+' '+c.nome+'</div><div class="vg-nota">'+(c.nota||'')+'</div></div>'+
+   '<div class="vg-btns"><button type="button" class="vg-b vg-prim" data-vg="arrivati">⚓ Siamo arrivati</button><button type="button" class="vg-b" data-vg="annulla">↩ Annulla viaggio</button></div>';}
+ else{if(!L[S.da])S.da=NAVE.pos;
+  h+='<div class="vg-stato"><span class="vg-k">Ora la nave è</span> <b>'+L[NAVE.pos].a+'</b></div>'+
+   '<label class="vg-f"><span>Partenza</span><select id="vg-da">'+opzioniVg(S.da)+'</select></label>'+
+   '<label class="vg-f"><span>Arrivo</span><select id="vg-a">'+opzioniVg(S.a,S.da,'— scegli la meta —')+'</select></label>'+
+   '<div class="vg-f"><span>Condizioni del cielo</span><div class="vg-cieli" role="radiogroup" aria-label="Condizioni del cielo">'+
+   C.map(c=>'<button type="button" role="radio" aria-checked="'+(c.k===S.c)+'" class="vg-cielo'+(c.k===S.c?' on':'')+'" data-vg="cielo" data-c="'+c.k+'"><span class="vg-ci">'+c.icona+'</span>'+c.nome+'</button>').join('')+'</div></div>';
+  if(S.a&&S.a!==S.da){const g=giorniViaggio(S.da,S.a,S.c),g0=giorniViaggio(S.da,S.a,'sereno'),c=CI(S.c);
+   h+='<div class="vg-ris on"><div class="vg-gg">'+durataTesto(g)+'</div><div class="vg-sub">di navigazione</div><div class="vg-nota">'+c.icona+' '+(c.nota||'')+(S.c!=='sereno'?' · con cielo sereno: '+durataTesto(g0):'')+'</div></div>';}
+  else h+='<div class="vg-ris"><div class="vg-vuoto">Scegli la meta per vedere quanto dura il viaggio.</div></div>';
+  h+='<div class="vg-btns"><button type="button" class="vg-b vg-prim" data-vg="salpa"'+(S.a&&S.a!==S.da?'':' disabled')+'>⛵ Salpa</button></div>';}
+ P.innerHTML=h;$('#btn-viaggi').innerHTML='<span class="vg-ti">⛵</span> Viaggi<span class="vg-tdove">'+(NAVE.v?' · in viaggio':' · '+L[NAVE.pos].nome.replace('Continente ',''))+'</span>';}
 function preparaViaggi(D){
  NAVE.dati=window.__VG_LIVE||D.viaggi;if(!NAVE.dati||SOLO){$('#btn-viaggi').style.display='none';return;}
- const s=leggiNave();if(NAVE.dati.L[s.pos])NAVE.pos=s.pos;if(NAVE.dati.C.some(c=>c.k===s.c))NAVE.c=s.c;
- NAVE.g=aeronaveVichinga();window.__nave=NAVE.g;NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);ormeggia();AGG.push(()=>{if(!NAVE.viaggio){NAVE.g&&ormeggia();}});
- $('#btn-viaggi').onclick=()=>{const P=$('#viaggi');const on=P.style.display!=='block';P.style.display=on?'block':'none';if(on){$('#scheda').classList.add('chiusa');pannelloViaggi();}};}
-
-/* ---------- ciclo ---------- */
+ const s=leggiNave();NAVE.pos=s.pos;NAVE.c=s.c;NAVE.v=s.v||null;NAVE.sel={da:NAVE.pos,a:'',c:NAVE.c};
+ NAVE.g=aeronaveVichinga();window.__nave=NAVE.g;NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);mettiNave();AGG.push(()=>{NAVE.g&&mettiNave();});
+ const P=$('#viaggi');
+ $('#btn-viaggi').onclick=()=>{const on=P.style.display!=='block';P.style.display=on?'block':'none';$('#btn-viaggi').classList.toggle('on',on);if(on){$('#scheda').classList.add('chiusa');const s=leggiNave();NAVE.sel={da:s.pos,a:'',c:s.c};pannelloViaggi();}};
+ P.addEventListener('change',e=>{const S=NAVE.sel;if(e.target.id==='vg-da'){S.da=e.target.value;if(S.a===S.da)S.a='';}if(e.target.id==='vg-a')S.a=e.target.value;pannelloViaggi();});
+ P.addEventListener('click',e=>{const b=e.target.closest('[data-vg]');if(!b||b.disabled)return;const az=b.getAttribute('data-vg'),S=NAVE.sel;
+  if(az==='chiudi'){P.style.display='none';$('#btn-viaggi').classList.remove('on');return;}
+  if(az==='cielo'){S.c=b.getAttribute('data-c');NAVE.c=S.c;if(!NAVE.v)scriviNave();return pannelloViaggi();}
+  if(az==='veloce'){if(NAVE.anim)NAVE.anim.t0=-1e9;return;}
+  if(az==='salpa'){if(!S.a||S.a===S.da||NAVE.anim)return;
+   if(NAVE.pos!==S.da){NAVE.pos=S.da;NAVE.dir=null;mettiNave();}
+   NAVE.c=S.c;NAVE.v={da:S.da,a:S.a,c:S.c};scriviNave();
+   vola_nave(S.da,S.a,0,.5,()=>pannelloViaggi());pannelloViaggi();return;}
+  if(az==='arrivati'){if(!NAVE.v||NAVE.anim)return;const v=NAVE.v;
+   vola_nave(v.da,v.a,.5,1,()=>{NAVE.pos=v.a;NAVE.v=null;scriviNave();mettiNave();NAVE.sel={da:NAVE.pos,a:'',c:NAVE.c};const I=ISOLE.find(i=>i.d.name===v.a);if(I)apri(I);pannelloViaggi();});pannelloViaggi();return;}
+  if(az==='annulla'){if(!NAVE.v||NAVE.anim)return;const v=NAVE.v;
+   vola_nave(v.da,v.a,.5,0,()=>{NAVE.pos=v.da;NAVE.v=null;scriviNave();mettiNave();NAVE.sel={da:NAVE.pos,a:'',c:NAVE.c};pannelloViaggi();});pannelloViaggi();return;}});
+ pannelloViaggi();}
 const clk=new THREE.Clock();
 function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
  cieloPasso(dt);MU.t.value=t;NUBI.forEach(g=>g.userData.anima(t));MAEL.userData.cuore.material.opacity=.75+.25*Math.sin(t*2.3);
@@ -687,10 +787,10 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
  LUNEG.rotation.y=-ang;passoNave(t,dt);
  if(volo){const k=Math.min(1,(performance.now()-volo.t0)/volo.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   cam.position.lerpVectors(volo.from.p,volo.to.p,e);ctl.target.lerpVectors(volo.from.t,volo.to.t,e);if(k>=1)volo=null;}
- if(sole.castShadow){const T=fuoco?mondoPos(fuoco.c):ctl.target,R=fuoco?fuoco.r*1.25:1400,sc=sole.shadow.camera;
+ if(sole.castShadow){const T=fuoco?mondoPos(fuoco.c):ctl.target,R=fuoco?fuoco.r*1.25:1750,sc=sole.shadow.camera;
   sole.target.position.copy(T);sole.position.set(T.x-R*1.1,T.y+R*1.5,T.z+R*.75);
   if(sc.right!==R){sc.left=-R;sc.right=R;sc.top=R;sc.bottom=-R;sc.near=1;sc.far=R*5;sc.updateProjectionMatrix();}}
- ctl.update();W.updateMatrixWorld();window.__v={cam,ctl,W,THREE,ISOLE};ren.render(scene,cam);etichette();}
+ ctl.update();W.updateMatrixWorld();window.__v={cam,ctl,W,THREE,ISOLE,apri,NAVE};ren.render(scene,cam);etichette();}
 
 /* ---------- avvio ---------- */
 (async()=>{
@@ -698,7 +798,10 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#pct').textContent='Carico il mondo… '+Math.min(99,Math.round(got/tot*100))+'%';}
  const D=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));
  if(SOLO){D.islands=D.islands.filter(d=>d.name===SOLO);MAEL.visible=false;luceM.visible=false;$('#giro').style.display='none';$('.top p').textContent='Vista dell\'isola';}
- D.islands.forEach(d=>{const G=new THREE.Group();W.add(G);CUR=G;isola(d);ISOLE[ISOLE.length-1].grp=G;etichetta(d.label.n,null,'isola',{x:d.label.x,y:30,z:d.label.z},d.name);
+ /* isole più lontane dal Maelstrom (almeno +20%) e più o meno alla stessa distanza fra loro */
+ const SPOST={};D.islands.forEach(d=>{const x=d.label.x,z=d.label.z,r=Math.hypot(x,z)||1,r2=SOLO?r:(d.name==='ramsgate'?r*1.2:Math.max(r*1.2,1000));SPOST[d.name]={x:x*(r2/r-1),z:z*(r2/r-1),cx:x,cz:z};});
+ NAVE.spost=SPOST;
+ D.islands.forEach(d=>{const G=new THREE.Group();W.add(G);CUR=G;OFF=SPOST[d.name];G.position.set(OFF.x,0,OFF.z);isola(d);const I_=ISOLE[ISOLE.length-1];I_.grp=G;I_.c.x+=OFF.x;I_.c.z+=OFF.z;I_.off=OFF;etichetta(d.label.n,null,'isola',{x:d.label.x,y:30,z:d.label.z},d.name);
   if(d.trees)abeti(d.trees);
   if(d.polr)d.polr.forEach(r=>{if(r.n)etichetta(r.n,null,'regione',{x:r.x,y:r.y,z:r.z},d.name);});
   if(d.pezzi)d.pezzi.forEach(p=>PEZZI.push([p[0],p[1],p[2],p[3],0,p[4],0,p[5],p[6],p[7],p[8],p[9],p[10]].concat(p.length>11?[p[11],p[12]]:[])));
@@ -714,11 +817,12 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
   if(d.rotte)rotte(d.rotte);
   if(d.thrax)thraxPortale(d.thrax);
   if(d.navi)naviFerme(d.navi);
+  if(d.acque)acque(d.acque);
   if(d.kornos)lune(d.kornos);
-  if(d.cities){d.cities.forEach(c=>{if(!d.pezzi)citta(c);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);});
+  if(d.cities){d.cities.forEach(c=>{if(!d.pezzi)citta(c);luceCitta(c,d);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);});
    if(d.hams)d.hams.forEach(borgo);if(d.roads)strade(d.roads);if(d.lair)etichetta(d.lair.n,null,'tana',{x:d.lair.x,y:d.lair.y,z:d.lair.z},d.name);}
-  costruisci();PEZZI.length=0;CUR=W;});
- AGG.forEach(f=>f());W.updateMatrixWorld();preparaViaggi(D);
+  costruisci();PEZZI.length=0;CUR=W;OFF=null;});
+ AGG.forEach(f=>f());W.updateMatrixWorld();preparaViaggi(D);applicaNotte();
  $('#carico').style.opacity=0;setTimeout(()=>$('#carico').remove(),900);
  if(SOLO&&ISOLE[0]){W.updateMatrixWorld();apri(ISOLE[0]);cam.position.copy(volo.to.p);ctl.target.copy(volo.to.t);volo=null;ctl.update();$('#mondo').style.display='none';if(innerWidth<700){const s=$('#scheda');s.classList.add('chiusa');const h=s.querySelector('h2');h.textContent=ISOLE[0].d.label.n+' ▸';}}
  ciclo();
