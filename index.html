@@ -129,12 +129,12 @@ ren.setPixelRatio(LEGGERA?1:Math.min(devicePixelRatio,2));
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
 ren.shadowMap.enabled=!LEGGERA;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc4ee);
-scene.fog=new THREE.Fog(0xb9dcf4,3200,7600);
+scene.fog=new THREE.Fog(0xb9dcf4,3800,9200);
 const cam=new THREE.PerspectiveCamera(38,1,1,30000);
 const VERT=innerHeight>innerWidth*1.1;   /* telefono in verticale: il mondo si mette per lungo */
-const CASA=VERT?new THREE.Vector3(1750,1500,0).multiplyScalar(1.25*Math.min(2,Math.max(1,.82*innerHeight/innerWidth))):new THREE.Vector3(0,1150,1600).multiplyScalar(1.25);cam.position.copy(CASA);
+const CASA=VERT?new THREE.Vector3(1750,1500,0).multiplyScalar(1.5*Math.min(2,Math.max(1,.82*innerHeight/innerWidth))):new THREE.Vector3(0,1150,1600).multiplyScalar(1.5);cam.position.copy(CASA);
 const ctl=new OrbitControls(cam,cv);
-ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=12;ctl.maxDistance=6500;ctl.maxPolarAngle=Math.PI*.88;ctl.target.set(0,0,0);
+ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=12;ctl.maxDistance=7800;ctl.maxPolarAngle=Math.PI*.88;ctl.target.set(0,0,0);
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',size);size();
 
@@ -188,7 +188,7 @@ function cieloPasso(dt){if(cieloT>=1&&cieloDa)return;cieloT=cieloDa?Math.min(1,(
 
 
 /* ---------- notte: stelle, luce di luna, città illuminate ---------- */
-const STELLE=(()=>{const n=2600,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random(),v=Math.random()*.95+.05,a=u*6.283,y=v,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*7600,y*7600-600,Math.sin(a)*r*7600],i*3);}
+const STELLE=(()=>{const n=2600,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random(),v=Math.random()*.95+.05,a=u*6.283,y=v,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*9000,y*9000-700,Math.sin(a)*r*9000],i*3);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
  const s=new THREE.Points(g,new THREE.PointsMaterial({color:0xeaf0ff,size:1.8,sizeAttenuation:false,transparent:true,opacity:.85,fog:false,depthWrite:false}));s.renderOrder=0;scene.add(s);return s;})();
 const LUCI=[];
@@ -791,7 +791,7 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
  LUNEG.rotation.y=-ang;passoNave(t,dt);
  if(volo){const k=Math.min(1,(performance.now()-volo.t0)/volo.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   cam.position.lerpVectors(volo.from.p,volo.to.p,e);ctl.target.lerpVectors(volo.from.t,volo.to.t,e);if(k>=1)volo=null;}
- if(sole.castShadow){const T=fuoco?mondoPos(fuoco.c):ctl.target,R=fuoco?fuoco.r*1.25:1750,sc=sole.shadow.camera;
+ if(sole.castShadow){const T=fuoco?mondoPos(fuoco.c):ctl.target,R=fuoco?fuoco.r*1.25:2100,sc=sole.shadow.camera;
   sole.target.position.copy(T);sole.position.set(T.x-R*1.1,T.y+R*1.5,T.z+R*.75);
   if(sc.right!==R){sc.left=-R;sc.right=R;sc.top=R;sc.bottom=-R;sc.near=1;sc.far=R*5;sc.updateProjectionMatrix();}}
  ctl.update();W.updateMatrixWorld();window.__v={cam,ctl,W,THREE,ISOLE,apri,NAVE};ren.render(scene,cam);etichette();}
@@ -803,7 +803,7 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
  const D=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));
  if(SOLO){D.islands=D.islands.filter(d=>d.name===SOLO);MAEL.visible=false;luceM.visible=false;$('#giro').style.display='none';$('.top p').textContent='Vista dell\'isola';}
  /* isole più lontane dal Maelstrom (almeno +20%) e più o meno alla stessa distanza fra loro */
- const SPOST={};D.islands.forEach(d=>{const x=d.label.x,z=d.label.z,r=Math.hypot(x,z)||1,r2=SOLO?r:(d.name==='ramsgate'?r*1.2:Math.max(r*1.2,1000));SPOST[d.name]={x:x*(r2/r-1),z:z*(r2/r-1),cx:x,cz:z};});
+ const SPOST={};D.islands.forEach(d=>{const x=d.label.x,z=d.label.z,r=Math.hypot(x,z)||1,r2=SOLO?r:(d.name==='ramsgate'?r*2.4:Math.max(r*1.44,1200));SPOST[d.name]={x:x*(r2/r-1),z:z*(r2/r-1),cx:x,cz:z};});
  NAVE.spost=SPOST;
  D.islands.forEach(d=>{const G=new THREE.Group();W.add(G);CUR=G;OFF=SPOST[d.name];G.position.set(OFF.x,0,OFF.z);isola(d);const I_=ISOLE[ISOLE.length-1];I_.grp=G;I_.c.x+=OFF.x;I_.c.z+=OFF.z;I_.off=OFF;etichetta(d.label.n,null,'isola',{x:d.label.x,y:30,z:d.label.z},d.name);
   if(d.trees)abeti(d.trees);
