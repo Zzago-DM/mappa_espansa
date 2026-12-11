@@ -29,8 +29,19 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 .cmd{position:fixed;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .cmd button,.cmd label{font:600 11px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#d0c8b8;background:rgba(8,10,15,.9);border:1px solid rgba(200,168,75,.3);border-radius:2px;padding:9px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(10px);transition:border-color .25s,color .25s,box-shadow .25s,background .25s}
 .cmd button:hover{border-color:#c8a84b;color:#e8c870;box-shadow:0 0 18px rgba(200,168,75,.18)}
-.cmd button.on,.cmd button[aria-pressed="true"]{color:#e8c870;border-color:rgba(200,168,75,.7);background:rgba(200,168,75,.1)}
+.cmd button.on,.cmd button[aria-pressed="true"]{color:#e8c870;border-color:rgba(200,168,75,.7);background:linear-gradient(rgba(200,168,75,.14),rgba(200,168,75,.14)),rgba(8,10,15,.92)}
 #careless{color:#e8c870}
+/* Visualizza isole: una alla volta, che gira piano, con le frecce e la barra in alto */
+#vt-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:4px;background:rgba(8,10,15,.9);border:1px solid rgba(200,168,75,.3);padding:5px;backdrop-filter:blur(10px);max-width:calc(100vw - 24px);overflow-x:auto}
+#vt-bar button{flex-shrink:0;font:600 10.5px Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;color:#908878;background:none;border:1px solid transparent;padding:8px 11px;cursor:pointer;white-space:nowrap}
+#vt-bar button:hover{color:#e8c870}
+#vt-bar button.on{color:#e8c870;border-color:rgba(200,168,75,.6);background:rgba(200,168,75,.1)}
+.vt-freccia{position:fixed;top:50%;transform:translateY(-50%);z-index:6;display:none;width:52px;height:52px;font:400 30px Cinzel,serif;line-height:1;color:#e8c870;background:rgba(8,10,15,.85);border:1px solid rgba(200,168,75,.45);cursor:pointer;backdrop-filter:blur(8px)}
+.vt-freccia:hover{border-color:#c8a84b;box-shadow:0 0 18px rgba(200,168,75,.25)}
+#vt-sx{left:14px}#vt-dx{right:14px}
+body.vetrina #vt-bar{display:flex}body.vetrina .vt-freccia{display:block}
+@media(max-width:1250px){#vt-bar{top:112px}}
+body.vetrina .cmd>*:not(#mondo):not(#btn-isole){display:none!important}
 .cmd label{display:flex;gap:8px;align-items:center;cursor:default}
 .cmd input{width:110px;accent-color:var(--gold)}
 .cmd button:focus-visible{outline:2px solid var(--gold)}
@@ -97,10 +108,14 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 <canvas id="scena"></canvas>
 <div id="etichette"></div>
 <div class="top"><h1>Le Isole Frantumate</h1><p>Mappa 3D del mondo</p></div>
+<div id="vt-bar" role="tablist" aria-label="Scegli l'isola"></div>
+<button type="button" class="vt-freccia" id="vt-sx" aria-label="Isola precedente">‹</button>
+<button type="button" class="vt-freccia" id="vt-dx" aria-label="Isola successiva">›</button>
 <div class="cmd">
   <button id="mondo">⟵ Mondo</button>
   <button id="btn-viaggi">⛵ Viaggi</button>
   <button id="careless" aria-pressed="false" style="display:none">⛵ Careless</button>
+  <button id="btn-isole" aria-pressed="false">🏝 Isole</button>
   <button id="notte" aria-pressed="false">Notte: no</button>
   <label class="qual">Qualità <select id="qualita" aria-label="Qualità della grafica"><option value="alta">Realistica</option><option value="leggera">Bassa</option></select></label>
   <button id="giro" aria-pressed="true">Rotazione: sì</button>
@@ -567,7 +582,7 @@ function apri(I){if(NAVE.anim)return;seguiCareless(false);const O=I.off||{x:0,z:
   if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.y<0?vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y,d.lair.z+O.z)),110,-.3):vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y*EX*.5,d.lair.z+O.z)),150,.45);ch.appendChild(b);}
   s.appendChild(ch);const sm=document.createElement('small');sm.textContent='Tocca un nome per avvicinarti. Posizioni prese dalla vista Politica del sito.';s.appendChild(sm);}
  s.style.display='block';}
-function torna(){seguiCareless(false);if(SOLO){apri(ISOLE[0]);return;}fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);
+function torna(){seguiCareless(false);esciVetrina();if(SOLO){apri(ISOLE[0]);return;}fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);
  volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{p:CASA.clone(),t:new THREE.Vector3()},t0:performance.now(),dur:1700};}
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let giu=null;
 cv.addEventListener('pointerdown',e=>giu=[e.clientX,e.clientY]);
@@ -770,7 +785,7 @@ function mettiNave(){if(!NAVE.g||NAVE.anim)return;
  const v=loc(NAVE.dati.L[NAVE.pos].nave);NAVE.g.rotation.set(0,NAVE.dir!=null?NAVE.dir:Math.atan2(-v.x,-v.y)+Math.PI/2,0);}
 const ormeggia=mettiNave;
 /* volo animato lungo la rotta, da e0 a e1 (0 = partenza, 1 = arrivo) */
-function vola_nave(da,a,e0,e1,poi,ctDa,ctA){if(!NAVE.g)return;
+function vola_nave(da,a,e0,e1,poi,ctDa,ctA){if(!NAVE.g)return;esciVetrina();
  if(fuoco){fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);}
  const g=giorniViaggio(da,a,NAVE.c)||2;
  NAVE.anim={curva:curvaViaggio(da,a,ctDa,ctA),e0,e1,t0:performance.now(),dur:Math.max(2.5,g*5)*1000*Math.abs(e1-e0),giraPrima:gira,poi,primo:true};gira=false;volo=null;seguiCareless(true);}
@@ -792,15 +807,26 @@ function passoNave(t,dt){if(!NAVE.g)return;const v=NAVE.anim;
 let SEGUI=false;const _sw=new THREE.Vector3();
 function seguiCareless(on){SEGUI=on;ctl.enablePan=!on;ctl.minDistance=on?3:12;const b=$('#careless');if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);}}
 function posCareless(){return W.localToWorld(_sw.set(NAVE.g.position.x,NAVE.anim?NAVE.g.position.y:NAVE.y,NAVE.g.position.z));}
-function vaiCareless(){if(!NAVE.g)return;
+function vaiCareless(){if(!NAVE.g)return;esciVetrina();
  if(fuoco){fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);}
  seguiCareless(true);if(NAVE.anim)return;const P=posCareless().clone(),f=new THREE.Vector3(0,0,1).applyQuaternion(NAVE.g.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize();
  volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{p:P.clone().addScaledVector(f,-9).add(new THREE.Vector3(0,3.5,0)),t:P},t0:performance.now(),dur:1600};}
 function agganciaCareless(){if(!SEGUI||!NAVE.g||volo)return;const P=posCareless();cam.position.add(_up.copy(P).sub(ctl.target));ctl.target.copy(P);}
+const VT=['ramsgate','ardente','radiante','folgorante','glaciale','oscuro','terrestre'];let VET=null;
+function vetrina(k){if(NAVE.anim)return;const I=ISOLE.find(i=>i.d.name===k);if(!I)return;VET=k;document.body.classList.add('vetrina');apri(I);
+ ctl.autoRotate=true;ctl.autoRotateSpeed=.35;$('#btn-isole').classList.add('on');$('#btn-isole').setAttribute('aria-pressed','true');
+ const b=$('#vt-bar');if(!b.children.length)b.innerHTML=VT.map(n=>{const J=ISOLE.find(i=>i.d.name===n);return J?'<button type="button" data-vt="'+n+'">'+J.d.label.n.replace('Continente ','')+'</button>':'';}).join('');
+ [...b.children].forEach(x=>x.classList.toggle('on',x.dataset.vt===k));const on=b.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}
+function esciVetrina(){VET=null;ctl.autoRotate=false;document.body.classList.remove('vetrina');const b=$('#btn-isole');if(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');}}
+function vetrinaPasso(d){const i=VT.indexOf(VET);vetrina(VT[(i+d+VT.length)%VT.length]);}
 function vgSuono(){}
 function puoSalpare(S){if(!S.a)return false;if(S.a!==S.da)return true;const qui=S.da===NAVE.pos?(NAVE.citta||''):'';return (S.ct||'')!==qui;}
 function opzioniCitta(k,sc){const I=ISOLE.find(i=>i.d.name===k);return '<option value="">⚓ Porto del continente</option>'+((I&&I.d.cities)||[]).map(c=>'<option value="'+c.n+'"'+(c.n===sc?' selected':'')+'>'+(c.cap?'★ ':'')+c.n+'</option>').join('');}
 function opzioniVg(scelto,escludi,vuota){const L=NAVE.dati.L;return(vuota?'<option value="">'+vuota+'</option>':'')+Object.keys(L).filter(k=>k!==escludi).map(k=>'<option value="'+k+'"'+(k===scelto?' selected':'')+'>'+L[k].icona+' '+L[k].nome+'</option>').join('');}
+function preparaVetrina(){const b=$('#btn-isole');if(SOLO){b.style.display='none';return;}
+ b.onclick=()=>{if(VET)torna();else vetrina(fuoco?fuoco.d.name:'ramsgate');};
+ $('#vt-sx').onclick=()=>vetrinaPasso(-1);$('#vt-dx').onclick=()=>vetrinaPasso(1);
+ $('#vt-bar').addEventListener('click',e=>{const x=e.target.closest('[data-vt]');if(x)vetrina(x.dataset.vt);});}
 function mostraBtnCareless(){const b=$('#careless');if(b&&NAVE.g&&!SOLO){b.style.display='';b.onclick=()=>SEGUI&&!NAVE.anim?seguiCareless(false):vaiCareless();}}
 function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=NAVE.dati.L,C=NAVE.dati.C,S=NAVE.sel,CI=k=>C.find(c=>c.k===k)||C[0];
  let h='<div class="vg-head"><span class="vg-tit">⛵ Viaggi in nave</span><button type="button" class="vg-x" data-vg="chiudi" aria-label="Chiudi il pannello dei viaggi">✕</button></div>';
@@ -885,7 +911,7 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
   if(d.cities){if(LEGGERA&&!d.pezzi)simboliGlaciali(d);d.cities.forEach(c=>{if(!d.pezzi&&!LEGGERA)citta(c);luceCitta(c,d);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);});
    if(d.hams&&!LEGGERA)d.hams.forEach(borgo);if(d.roads)strade(d.roads);if(d.lair)etichetta(d.lair.n,null,'tana',{x:d.lair.x,y:d.lair.y,z:d.lair.z},d.name);}
   costruisci();PEZZI.length=0;CUR=W;OFF=null;});
- AGG.forEach(f=>f());W.updateMatrixWorld();preparaViaggi(D);applicaNotte();
+ AGG.forEach(f=>f());W.updateMatrixWorld();preparaViaggi(D);preparaVetrina();applicaNotte();
  $('#carico').style.opacity=0;setTimeout(()=>$('#carico').remove(),900);
  if(SOLO&&ISOLE[0]){W.updateMatrixWorld();apri(ISOLE[0]);cam.position.copy(volo.to.p);ctl.target.copy(volo.to.t);volo=null;ctl.update();$('#mondo').style.display='none';if(innerWidth<700){const s=$('#scheda');s.classList.add('chiusa');const h=s.querySelector('h2');h.textContent=ISOLE[0].d.label.n+' ▸';}}
  ciclo();
