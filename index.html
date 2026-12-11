@@ -27,7 +27,10 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 .top h1{margin:0;font:700 clamp(18px,3vw,26px)/1.1 'Cinzel Decorative',serif;color:#fff3cf;text-shadow:0 1px 3px #2a3a55,0 2px 14px #1a2a44}
 .top p{margin:2px 0 0;color:#f4f8fc;font-size:12px;text-shadow:0 1px 4px #1a2a44}
 .cmd{position:fixed;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.cmd button,.cmd label{font:600 13px Cinzel,serif;color:var(--ink);background:var(--panel);border:1px solid rgba(216,184,100,.35);border-radius:10px;padding:9px 13px;min-height:42px;cursor:pointer;backdrop-filter:blur(6px)}
+.cmd button,.cmd label{font:600 11px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#d0c8b8;background:rgba(8,10,15,.9);border:1px solid rgba(200,168,75,.3);border-radius:2px;padding:9px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(10px);transition:border-color .25s,color .25s,box-shadow .25s,background .25s}
+.cmd button:hover{border-color:#c8a84b;color:#e8c870;box-shadow:0 0 18px rgba(200,168,75,.18)}
+.cmd button.on,.cmd button[aria-pressed="true"]{color:#e8c870;border-color:rgba(200,168,75,.7);background:rgba(200,168,75,.1)}
+#careless{color:#e8c870}
 .cmd label{display:flex;gap:8px;align-items:center;cursor:default}
 .cmd input{width:110px;accent-color:var(--gold)}
 .cmd button:focus-visible{outline:2px solid var(--gold)}
@@ -85,8 +88,8 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 #viaggi .vg-b:disabled{opacity:.4;cursor:default}
 @media(max-width:700px){#viaggi{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;max-height:62vh}}
 
-.cmd .qual{display:flex;align-items:center;gap:6px;font:600 12px Cinzel,serif;color:var(--ink);background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:4px 6px 4px 12px;min-height:40px;box-sizing:border-box;backdrop-filter:blur(8px)}
-.cmd .qual select{font:600 12px Cinzel,serif;color:var(--gold);background:rgba(255,255,255,.06);border:1px solid rgba(216,184,100,.45);border-radius:8px;padding:5px 6px;min-height:30px;cursor:pointer}
+.cmd .qual{display:flex;align-items:center;gap:6px;font:600 11px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#d0c8b8;background:rgba(8,10,15,.9);border:1px solid rgba(200,168,75,.3);border-radius:2px;padding:4px 6px 4px 12px;min-height:40px;box-sizing:border-box;backdrop-filter:blur(8px)}
+.cmd .qual select{font:600 11px Cinzel,serif;letter-spacing:.08em;color:var(--gold);background:rgba(255,255,255,.04);border:1px solid rgba(200,168,75,.45);border-radius:2px;padding:5px 6px;min-height:30px;cursor:pointer}
 .cmd .qual option{background:#0b0f18;color:#e8ecf2}
 .aiuto{position:fixed;left:14px;bottom:14px;z-index:3;color:#f4f8fc;text-shadow:0 1px 4px #1a2a44;font-size:11.5px;max-width:260px;pointer-events:none}
 @media(max-width:600px){.aiuto{display:none}.top p{max-width:52vw}.cmd input{width:84px}}
@@ -97,6 +100,7 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 <div class="cmd">
   <button id="mondo">⟵ Mondo</button>
   <button id="btn-viaggi">⛵ Viaggi</button>
+  <button id="careless" aria-pressed="false" style="display:none">⛵ Careless</button>
   <button id="notte" aria-pressed="false">Notte: no</button>
   <label class="qual">Qualità <select id="qualita" aria-label="Qualità della grafica"><option value="alta">Realistica</option><option value="leggera">Bassa</option></select></label>
   <button id="giro" aria-pressed="true">Rotazione: sì</button>
@@ -555,16 +559,15 @@ function vola(target,dist,pitch){const from={p:cam.position.clone(),t:ctl.target
  const to={t:target.clone(),p:target.clone().add(dir.multiplyScalar(Math.cos(pitch)*dist)).add(new THREE.Vector3(0,Math.sin(pitch)*dist,0))};
  volo={from,to,t0:performance.now(),dur:1700};}
 function mondoPos(v){return v.clone().applyMatrix4(W.matrixWorld);}
-function apri(I){if(NAVE.anim)return;const O=I.off||{x:0,z:0};fuoco=I;$('#mondo').style.display='block';ISOLE.forEach(J=>J.grp.visible=J===I);cieloVerso(I.d.name);luneDa(I.d.name);
+function apri(I){if(NAVE.anim)return;seguiCareless(false);const O=I.off||{x:0,z:0};fuoco=I;$('#mondo').style.display='block';ISOLE.forEach(J=>J.grp.visible=J===I);cieloVerso(I.d.name);luneDa(I.d.name);
  const kk=Math.max(1,.95/cam.aspect);vola(mondoPos(I.c),I.r*2.1*kk,cam.aspect<1?1.0:.85);
  const s=$('#scheda'),d=I.d;s.innerHTML='';const h=document.createElement('h2');h.textContent=d.label.n+' ▾';h.style.cursor='pointer';h.onclick=()=>{s.classList.toggle('chiusa');h.textContent=d.label.n+(s.classList.contains('chiusa')?' ▸':' ▾');};s.appendChild(h);
  if(d.cities){const ch=document.createElement('div');ch.className='chips';
   d.cities.forEach(c=>{const b=document.createElement('button');b.textContent=c.n;if(c.cap)b.className='cap';b.onclick=()=>vola(mondoPos(new THREE.Vector3(c.x+O.x,c.y*EX,c.z+O.z)),Math.max(c.cap?c.r*3.2:c.r*7,c.cap?(d.pezzi?95:70):(d.pezzi?70:30)),d.pezzi&&!c.cap?.55:.7);ch.appendChild(b);});
   if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.y<0?vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y,d.lair.z+O.z)),110,-.3):vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y*EX*.5,d.lair.z+O.z)),150,.45);ch.appendChild(b);}
-  if(NAVE.g&&!NAVE.anim&&!NAVE.v&&NAVE.pos===d.name){const b=document.createElement('button');b.textContent='⛵ La Careless';b.onclick=()=>vola(mondoPos(NAVE.g.position),6,.3);ch.prepend(b);}
   s.appendChild(ch);const sm=document.createElement('small');sm.textContent='Tocca un nome per avvicinarti. Posizioni prese dalla vista Politica del sito.';s.appendChild(sm);}
  s.style.display='block';}
-function torna(){if(SOLO){apri(ISOLE[0]);return;}fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);
+function torna(){seguiCareless(false);if(SOLO){apri(ISOLE[0]);return;}fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);
  volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{p:CASA.clone(),t:new THREE.Vector3()},t0:performance.now(),dur:1700};}
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let giu=null;
 cv.addEventListener('pointerdown',e=>giu=[e.clientX,e.clientY]);
@@ -767,9 +770,9 @@ const ormeggia=mettiNave;
 function vola_nave(da,a,e0,e1,poi){if(!NAVE.g)return;
  if(fuoco){fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);}
  const g=giorniViaggio(da,a,NAVE.c)||2;
- NAVE.anim={curva:curvaViaggio(da,a),e0,e1,t0:performance.now(),dur:Math.max(2.5,g*5)*1000*Math.abs(e1-e0),giraPrima:gira,poi,primo:true};gira=false;volo=null;ctl.enablePan=false;ctl.minDistance=3;}
+ NAVE.anim={curva:curvaViaggio(da,a),e0,e1,t0:performance.now(),dur:Math.max(2.5,g*5)*1000*Math.abs(e1-e0),giraPrima:gira,poi,primo:true};gira=false;volo=null;seguiCareless(true);}
 function fineVolo(){const v=NAVE.anim;if(!v)return;const tf=v.curva.getTangentAt(Math.min(.98,Math.max(.02,v.e1)));
- NAVE.dir=Math.atan2(tf.x*(v.e1>v.e0?1:-1),tf.z*(v.e1>v.e0?1:-1));NAVE.anim=null;ctl.enablePan=true;ctl.minDistance=12;gira=v.giraPrima;mettiNave();if(v.poi)v.poi();}
+ NAVE.dir=Math.atan2(tf.x*(v.e1>v.e0?1:-1),tf.z*(v.e1>v.e0?1:-1));NAVE.anim=null;gira=v.giraPrima;mettiNave();if(v.poi)v.poi();}
 const _tg=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3(),_up=new THREE.Vector3();
 function passoNave(t,dt){if(!NAVE.g)return;const v=NAVE.anim;
  if(!v){NAVE.g.position.y=NAVE.y+Math.sin(t*1.1)*.12;return;}
@@ -779,13 +782,21 @@ function passoNave(t,dt){if(!NAVE.g)return;const v=NAVE.anim;
  const tg2=v.curva.getTangentAt(Math.min(.999,Math.max(.001,e+.02*av))).multiplyScalar(av);NAVE.g.rotateZ(-THREE.MathUtils.clamp((tg.x*tg2.z-tg.z*tg2.x)*25,-.35,.35));
  /* telecamera agganciata alla nave ma libera di ruotarle attorno: si sposta insieme alla nave, la rotazione la decide chi guarda */
  W.localToWorld(_cp.copy(p));volo=null;
- if(v.primo){v.primo=false;_cd.copy(tg).setY(0).normalize().applyQuaternion(W.quaternion);cam.position.copy(_cp).addScaledVector(_cd,-9).add(_up.set(0,3.5,0));}
- else cam.position.add(_up.copy(_cp).sub(ctl.target));
- ctl.target.copy(_cp);
+ if(v.primo){v.primo=false;_cd.copy(tg).setY(0).normalize().applyQuaternion(W.quaternion);cam.position.copy(_cp).addScaledVector(_cd,-9).add(_up.set(0,3.5,0));ctl.target.copy(_cp);}
  if(k>=1)fineVolo();}
 /* pannello: lo stesso della Mappa del Mondo del sito */
+/* la Careless come un'isola: bottone laterale, visuale agganciata alla nave (si gira e si fa zoom, la nave resta al centro) */
+let SEGUI=false;const _sw=new THREE.Vector3();
+function seguiCareless(on){SEGUI=on;ctl.enablePan=!on;ctl.minDistance=on?3:12;const b=$('#careless');if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);}}
+function posCareless(){return W.localToWorld(_sw.set(NAVE.g.position.x,NAVE.anim?NAVE.g.position.y:NAVE.y,NAVE.g.position.z));}
+function vaiCareless(){if(!NAVE.g)return;
+ if(fuoco){fuoco=null;$('#mondo').style.display='none';$('#scheda').style.display='none';ISOLE.forEach(J=>J.grp.visible=true);cieloVerso(null);luneDa(null);}
+ seguiCareless(true);if(NAVE.anim)return;const P=posCareless().clone(),f=new THREE.Vector3(0,0,1).applyQuaternion(NAVE.g.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize();
+ volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{p:P.clone().addScaledVector(f,-9).add(new THREE.Vector3(0,3.5,0)),t:P},t0:performance.now(),dur:1600};}
+function agganciaCareless(){if(!SEGUI||!NAVE.g||volo)return;const P=posCareless();cam.position.add(_up.copy(P).sub(ctl.target));ctl.target.copy(P);}
 function vgSuono(){}
 function opzioniVg(scelto,escludi,vuota){const L=NAVE.dati.L;return(vuota?'<option value="">'+vuota+'</option>':'')+Object.keys(L).filter(k=>k!==escludi).map(k=>'<option value="'+k+'"'+(k===scelto?' selected':'')+'>'+L[k].icona+' '+L[k].nome+'</option>').join('');}
+function mostraBtnCareless(){const b=$('#careless');if(b&&NAVE.g&&!SOLO){b.style.display='';b.onclick=()=>SEGUI&&!NAVE.anim?seguiCareless(false):vaiCareless();}}
 function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=NAVE.dati.L,C=NAVE.dati.C,S=NAVE.sel,CI=k=>C.find(c=>c.k===k)||C[0];
  let h='<div class="vg-head"><span class="vg-tit">⛵ Viaggi in nave</span><button type="button" class="vg-x" data-vg="chiudi" aria-label="Chiudi il pannello dei viaggi">✕</button></div>';
  if(NAVE.anim)h+='<div class="vg-stato"><span class="vg-k">In volo</span> la Careless sta navigando…</div><div class="vg-btns"><button type="button" class="vg-b" data-vg="veloce">⏩ Arriva subito</button></div>';
@@ -807,7 +818,7 @@ function pannelloViaggi(){const P=$('#viaggi');if(!P||!NAVE.dati)return;const L=
 function preparaViaggi(D){
  NAVE.dati=window.__VG_LIVE||D.viaggi;if(!NAVE.dati||SOLO){$('#btn-viaggi').style.display='none';return;}
  const s=leggiNave();NAVE.pos=s.pos;NAVE.c=s.c;NAVE.v=s.v||null;NAVE.sel={da:NAVE.pos,a:'',c:NAVE.c};
- NAVE.g=aeronaveVichinga();window.__nave=NAVE.g;NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);mettiNave();AGG.push(()=>{NAVE.g&&mettiNave();});
+ NAVE.g=aeronaveVichinga();window.__nave=NAVE.g;NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);mettiNave();AGG.push(()=>{NAVE.g&&mettiNave();});mostraBtnCareless();
  const P=$('#viaggi');
  $('#btn-viaggi').onclick=()=>{const on=P.style.display!=='block';P.style.display=on?'block':'none';$('#btn-viaggi').classList.toggle('on',on);if(on){$('#scheda').classList.add('chiusa');const s=leggiNave();NAVE.sel={da:s.pos,a:'',c:s.c};pannelloViaggi();}};
  P.addEventListener('change',e=>{const S=NAVE.sel;if(e.target.id==='vg-da'){S.da=e.target.value;if(S.a===S.da)S.a='';}if(e.target.id==='vg-a')S.a=e.target.value;pannelloViaggi();});
@@ -827,8 +838,8 @@ function preparaViaggi(D){
 const clk=new THREE.Clock();
 function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
  cieloPasso(dt);MU.t.value=t;NUBI.forEach(g=>g.userData.anima(t));MAEL.userData.cuore.material.opacity=.75+.25*Math.sin(t*2.3);
- if(gira&&!fuoco){ang+=VEL*dt;W.rotation.y=ang;}
- LUNEG.rotation.y=-ang;passoNave(t,dt);
+ if(gira&&!fuoco&&!SEGUI){ang+=VEL*dt;W.rotation.y=ang;}
+ LUNEG.rotation.y=-ang;passoNave(t,dt);agganciaCareless();
  if(volo){const k=Math.min(1,(performance.now()-volo.t0)/volo.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   cam.position.lerpVectors(volo.from.p,volo.to.p,e);ctl.target.lerpVectors(volo.from.t,volo.to.t,e);if(k>=1)volo=null;}
  if(sole.castShadow){const T=fuoco?mondoPos(fuoco.c):ctl.target,R=fuoco?fuoco.r*1.25:2100,sc=sole.shadow.camera;
