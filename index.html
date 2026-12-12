@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;background:#8cc4ee;color:var(--ink);font:15px/1.5
 .cmd button.on,.cmd button[aria-pressed="true"]{color:#e8c870;border-color:rgba(200,168,75,.7);background:linear-gradient(rgba(200,168,75,.14),rgba(200,168,75,.14)),rgba(8,10,15,.92)}
 #careless{color:#e8c870}
 /* Visualizza isole: una alla volta, che gira piano, con le frecce e la barra in alto */
-#vt-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:4px;background:rgba(8,10,15,.9);border:1px solid rgba(200,168,75,.3);padding:5px;backdrop-filter:blur(10px);max-width:calc(100vw - 24px);overflow-x:auto}
+#vt-bar{position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:4px;background:rgba(8,10,15,.9);border:1px solid rgba(200,168,75,.3);padding:5px;backdrop-filter:blur(10px);max-width:calc(100vw - 24px);overflow-x:auto}
 #vt-bar button{flex-shrink:0;font:600 10.5px Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;color:#908878;background:none;border:1px solid transparent;padding:8px 11px;cursor:pointer;white-space:nowrap}
 #vt-bar button:hover{color:#e8c870}
 #vt-bar button.on{color:#e8c870;border-color:rgba(200,168,75,.6);background:rgba(200,168,75,.1)}
@@ -918,5 +918,7 @@ function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(clk.getDelta(),.
 })().catch(e=>{$('#pct').textContent='Non riesco a caricare il mondo: '+e.message;});
 }
 </script>
+<!-- menu dei siti della campagna (unico, sta nel sito completo) -->
+<script src="https://zzago-dm.github.io/careless-journey/js/siti-menu.js" defer></script>
 </body>
 </html>
