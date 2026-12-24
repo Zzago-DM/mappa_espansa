@@ -195,7 +195,14 @@ body.vetrina .cmd>*:not(#mondo):not(#btn-isole){display:none!important}
 
 <!-- tempi e rotte dei viaggi: sono quelli della Mappa del Mondo del sito completo. Se non rispondono si usa la copia in dati/viaggi.json -->
 <script src="https://zzago-dm.github.io/careless-journey/dati/viaggi.js" defer></script>
-<script type="module">
+<script>
+/* il messaggio al posto della mappa: il 3D non parte, un file non è arrivato, oppure la scheda video si è fermata */
+function senza3D(titolo,testo){var c=document.getElementById("carico");if(!c){c=document.createElement("div");c.id="carico";c.innerHTML="<div></div>";document.body.appendChild(c);}
+ c.style.opacity=1;CONTO.fermo=true;document.getElementById("scelta").hidden=true;var k=c.firstElementChild;k.className="no3d";
+ k.innerHTML='<b>'+(titolo||'Qui la mappa in 3D non parte')+'</b><p>'+(testo||'Il browser non riesce a usare la scheda video: può essere troppo vecchia, oppure l’accelerazione grafica è spenta nelle impostazioni. La Mappa del Mondo del sito si vede lo stesso.')+'</p><div><a href="https://zzago-dm.github.io/careless-journey/#mappa">🗺 Apri la Mappa del Mondo</a><button type="button">Riprova</button></div>';
+ k.querySelector("button").onclick=function(){location.reload();};}
+</script>
+<script type="module" onerror="senza3D('Un pezzo della mappa non è arrivato','La linea è saltata mentre scaricavo il mondo. Riprova: quello che è già arrivato non si scarica di nuovo.')">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 {
@@ -203,7 +210,6 @@ const $=s=>document.querySelector(s);
 
 /* ---------- prima di tutto: questo dispositivo può mostrare il 3D, e quanto è potente? ---------- */
 const SITO='https://zzago-dm.github.io/careless-journey/';
-function senza3D(){$('#scelta').hidden=true;const k=$('#carico>div');k.className='no3d';k.innerHTML='<b>Qui la mappa in 3D non parte</b><p>Il browser non riesce a usare la scheda video: può essere troppo vecchia, oppure l’accelerazione grafica è spenta nelle impostazioni. La Mappa del Mondo del sito si vede lo stesso.</p><div><a href="'+SITO+'#mappa">🗺 Apri la Mappa del Mondo</a><button type="button">Riprova</button></div>';k.querySelector('button').onclick=()=>location.reload();}
 const SCHEDA_VIDEO=(()=>{try{const k=document.createElement('canvas'),g=k.getContext('webgl2')||k.getContext('webgl');if(!g)return null;const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();return n;}catch(e){return null;}})();
 if(SCHEDA_VIDEO===null){senza3D();await new Promise(()=>{});}   /* ci si ferma qui */
 const MOBILE=matchMedia('(pointer: coarse)').matches;
@@ -224,6 +230,9 @@ const LEGGERA=QUAL==='leggera',ALTA=!LEGGERA;
 if(ALTA&&!DATI_ALTA)DATI_ALTA=prendiTutti(true);   /* in Alta serve anche la seconda parte dei dati: il resto degli alberi e degli edifici */
 let ren;try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:!LEGGERA});}catch(e){senza3D();await new Promise(()=>{});}
 ren.setPixelRatio(LEGGERA?1:Math.min(devicePixelRatio,2));
+/* se la scheda video si riavvia la mappa torna da sola in un momento; se non torna lo dico, invece di lasciare il cielo vuoto */
+let PERSA=0;cv.addEventListener('webglcontextlost',()=>{PERSA=setTimeout(senza3D,6000,'La scheda video si è fermata','Succede quando il computer è sotto sforzo. Riprova: la mappa riparte da capo. Se succede ancora, scegli la qualità Bassa.');});
+cv.addEventListener('webglcontextrestored',()=>clearTimeout(PERSA));
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
 ren.shadowMap.enabled=!LEGGERA;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc4ee);
