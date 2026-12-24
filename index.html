@@ -13,7 +13,7 @@ var ISOLE_NOMI=["ramsgate","ardente","radiante","folgorante","glaciale","oscuro"
 /* la qualità, se è già decisa: scelta ricordata, oppure appena cambiata dalla voce «Qualità» */
 var QUAL=null,RIPRESA=null;try{RIPRESA=JSON.parse(sessionStorage.getItem("tcj-m3d-ripresa")||"null");sessionStorage.removeItem("tcj-m3d-ripresa");QUAL=RIPRESA?RIPRESA.q:localStorage.getItem("tcj-m3d-chiedi")==="no"?localStorage.getItem("tcj-m3d-qualita"):null;}catch(e){}
 /* byte dei file di dati, per la percentuale: [quelli di tutti, quelli in più di Alta]. Li aggiorna strumenti/dati.js */
-var PESI={"ramsgate":[108034,146926],"ardente":[208504,21127],"radiante":[247847,34614],"folgorante":[328084,112812],"glaciale":[195266,5968],"oscuro":[200185,113793],"terrestre":[518700,96041]};
+var PESI={"ramsgate":[108034,146926],"ardente":[208504,21127],"radiante":[247847,34614],"folgorante":[328084,112812],"glaciale":[195266,5968],"oscuro":[200177,113793],"terrestre":[518700,96041]};
 /* i dati partono subito, anche mentre si sceglie la qualità: un file per isola, più uno per isola in Alta (li prepara strumenti/dati.js). Si contano i byte che arrivano */
 var CONTO={presi:0,tot:0,max:0,fermo:false};
 async function prendi(n,alta){CONTO.tot+=PESI[n][alta?1:0];var r=await fetch("dati/"+n+(alta?"-alta":"")+".json"),pz=[],x;if(!r.ok)throw new Error("i dati non rispondono ("+r.status+")");
@@ -479,10 +479,26 @@ function normali(g){const P=g.attributes.position.array,N=g.attributes.normal.ar
  for(let i=0;i<N.length;i+=3){const l=Math.sqrt(N[i]*N[i]+N[i+1]*N[i+1]+N[i+2]*N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l;}g.attributes.normal.needsUpdate=true;}
 /* scrive la posizione di un oggetto ripetuto (girato solo attorno alla verticale) direttamente nella sua tabella */
 function metti(M,i,x,y,z,a,sx,sy,sz){const e=M.instanceMatrix.array,k=i*16,c=Math.cos(a),s=Math.sin(a);e[k]=c*sx;e[k+1]=0;e[k+2]=-s*sx;e[k+3]=0;e[k+4]=0;e[k+5]=sy;e[k+6]=0;e[k+7]=0;e[k+8]=s*sz;e[k+9]=0;e[k+10]=c*sz;e[k+11]=0;e[k+12]=x;e[k+13]=y;e[k+14]=z;e[k+15]=1;}
+/* apre la bocca di una grotta nel fianco dell'isola: toglie la parete attorno a quel punto e la rifà con un buco ad arco.
+   P: x e z sulla costa, y il pavimento. I punti dell'arco finiscono in P.bordo: da lì grotta() fa partire il cunicolo, senza fessure */
+const ARCO=[[-3.7,0],[-1.9,-.3],[.1,.1],[2,-.35],[3.8,0],[4.2,1.6],[3.9,3.2],[3.3,4.8],[2.4,6.1],[1,6.9],[-.5,7.3],[-1.9,6.6],[-3,5.3],[-3.8,3.6],[-4.2,1.8]];
+function scava(P,pos,col,ix,n,pareti){const dopo=new Map(),arrivi=new Set(),resto=[];
+ for(let q=pareti;q<ix.length;q+=6){const a=ix[q],b=ix[q+1],v=k=>Math.hypot(pos[k*3]-P.x,pos[k*3+2]-P.z);if(v(a)<5||v(b)<5){dopo.set(a,b);arrivi.add(b);}else for(let i=0;i<6;i++)resto.push(ix[q+i]);}
+ const F=[[...dopo.keys()].find(a=>!arrivi.has(a))];while(dopo.has(F.at(-1)))F.push(dopo.get(F.at(-1)));   /* la costa in fila, da un capo all'altro */
+ const X=k=>pos[k*3],Z=k=>pos[k*3+2],S=[0];for(let i=1;i<F.length;i++)S.push(S[i-1]+Math.hypot(X(F[i])-X(F[i-1]),Z(F[i])-Z(F[i-1])));
+ let sc=0,mg=1e9;for(let s=0;s<S.at(-1);s+=.1){const [x,z]=su(s),m=Math.hypot(x-P.x,z-P.z);if(m<mg){mg=m;sc=s;}}
+ function su(s){let i=1;while(i<S.length-1&&S[i]<s)i++;const t=(s-S[i-1])/(S[i]-S[i-1]),a=F[i-1],b=F[i];return [X(a)+(X(b)-X(a))*t,Z(a)+(Z(b)-Z(a))*t,a,b,t];}
+ const V=(x,y)=>new THREE.Vector2(x,y),giro=F.concat([...F].reverse().map(v=>v+n)),L=giro.map((v,i)=>V(S[i<F.length?i:giro.length-1-i],pos[v*3+1])),A=ARCO.map(([u,v])=>V(sc+u,P.y+v)),T=L.concat(A),m=A.length;
+ const pos2=new Float32Array(pos.length+m*3),col2=new Float32Array(pos2.length);pos2.set(pos);col2.set(col);P.bordo=[];
+ A.forEach((q,i)=>{const [x,z,a,b,t]=su(q.x),y0=pos[a*3+1]+(pos[b*3+1]-pos[a*3+1])*t,y1=pos[(a+n)*3+1]+(pos[(b+n)*3+1]-pos[(a+n)*3+1])*t,w=(y0-q.y)/(y0-y1),o=(n*2+i)*3;pos2.set([x,q.y,z],o);P.bordo.push([x,q.y,z]);
+  for(let k=0;k<3;k++)col2[o+k]=((col[a*3+k]+col[b*3+k])*(1-w)+(col[(a+n)*3+k]+col[(b+n)*3+k])*w)*.32;});   /* l'orlo della bocca più scuro */
+ for(const t of THREE.ShapeUtils.triangulateShape(L,[A])){const [a,b,e]=t.map(i=>T[i]);if((b.x-a.x)*(e.y-a.y)-(b.y-a.y)*(e.x-a.x)>0)t.reverse();for(const i of t)resto.push(i<giro.length?giro[i]:n*2+i-giro.length);}
+ const [xa,za]=su(sc-3),[xb,zb]=su(sc+3),l=Math.hypot(xb-xa,zb-za);P.lato=[(xb-xa)/l,(zb-za)/l];P.dentro=[P.lato[1],-P.lato[0]];   /* lungo la parete e verso l'interno */
+ const ix2=new Uint32Array(pareti+resto.length);ix2.set(ix.subarray(0,pareti));ix2.set(resto,pareti);return [pos2,col2,ix2];}
 function isola(d){
  const{nx,ny,step,x0,z0}=d,H=d.h,U=d.u,bio=d.bio;
  const id=new Int32Array(nx*ny).fill(-1);let n=0;for(let k=0;k<nx*ny;k++)if(H[k])id[k]=n++;
- const pos=new Float32Array(n*2*3),col=new Float32Array(n*2*3),hb=new Float32Array(n);
+ let pos=new Float32Array(n*2*3),col=new Float32Array(n*2*3);const hb=new Float32Array(n);
  const PAL=d.pal.map(c=>new THREE.Color(c)),sot=d.sot.map(c=>new THREE.Color(c));   /* colori del terreno e della roccia sotto l'isola */
  const tc=new THREE.Color();
  for(let i=0;i<ny;i++)for(let j=0;j<nx;j++){const k=i*nx+j,v=id[k];if(v<0)continue;
@@ -505,14 +521,15 @@ function isola(d){
    if(s===4){sotto(a,c,b);sotto(b,c,e);}else if(s===3){if(!A)sotto(b,c,e);else if(!B)sotto(a,c,e);else if(!C)sotto(a,e,b);else sotto(a,c,b);}};
   for(let i=0;i<ny-1;i+=2)for(let j=0;j<nx-1;j+=2){let t=i<ny-2&&j<nx-2;for(let y=0;t&&y<3;y++)for(let x=0;x<3;x++)if(id[(i+y)*nx+j+x]<0)t=false;
    if(t){const a=i*nx+j;sotto(a,a+2*nx,a+2);sotto(a+2,a+2*nx,a+2*nx+2);}else for(let y=0;y<2&&i+y<ny-1;y++)for(let x=0;x<2&&j+x<nx-1;x++)cella(i+y,j+x);}}
- const nb=new Map(),DIR=[1,nx,nx+1,nx-1];for(let k=0;k<lati.length;k++){const l=lati[k];if(l!==1&&l!==2)continue;const p=k>>2,q=p+DIR[k&3],a=id[l===1?p:q],b=id[l===1?q:p];
+ const pareti=q0,nb=new Map(),DIR=[1,nx,nx+1,nx-1];for(let k=0;k<lati.length;k++){const l=lati[k];if(l!==1&&l!==2)continue;const p=k>>2,q=p+DIR[k&3],a=id[l===1?p:q],b=id[l===1?q:p];
   ix[q0++]=a;ix[q0++]=b;ix[q0++]=b+n;ix[q0++]=a;ix[q0++]=b+n;ix[q0++]=a+n;(nb.get(a)||nb.set(a,[]).get(a)).push(b);(nb.get(b)||nb.set(b,[]).get(b)).push(a);}
  ix=ix.slice(0,q0);
  /* costa più morbida: i vertici del bordo si avvicinano alla media dei vicini, così spariscono gli scalini */
  for(let it=0;it<4;it++){const nx2=new Map();for(const[v,L]of nb){if(L.length!==2)continue;const[p,q]=L;
   nx2.set(v,[.5*pos[v*3]+.25*(pos[p*3]+pos[q*3]),.5*pos[v*3+2]+.25*(pos[p*3+2]+pos[q*3+2])]);}
   for(const[v,[x,z]]of nx2){pos[v*3]=pos[(v+n)*3]=x;pos[v*3+2]=pos[(v+n)*3+2]=z;}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*6),3));
+ if(d.portale)[pos,col,ix]=scava(d.portale,pos,col,ix,n,pareti);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(pos.length),3));
  const tm=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:.95,metalness:0,side:THREE.DoubleSide});
  if(d.name==='folgorante')tm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*step(.75,vColor.r)*step(.6,vColor.g)*step(vColor.b,.4)*.9;');};
  if(d.name==='ardente')tm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*smoothstep(.7,.8,vColor.r-vColor.b)*.9;');};
@@ -690,14 +707,39 @@ function alberiScuri(T){const COL=[0x2e2a52,0x3a2e5e,0x24406a,0x2a5a6a,0x4a3a7a]
  for(let i=0;i<T.length;i++)B.setColorAt(i,COL[T[i][4]]);A.castShadow=B.castShadow=true;B.receiveShadow=true;CUR.add(A);CUR.add(B);
  AGG.push(()=>{for(let i=0;i<T.length;i++){const t=T[i],s=t[3]*.56;metti(A,i,t[0],t[1]*EX-.2,t[2],i*1.7,s,s*1.15,s);}B.instanceMatrix.array.set(A.instanceMatrix.array);
   A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();B.computeBoundingSphere();});}
-/* Portale del Thrax: la grotta sotto l'estremo nord delle Oscure, con il vortice viola acceso. Il nome e il pulsante vengono da «lair», come per le altre tane */
-function portale(X){const g=new THREE.Mesh(new THREE.SphereGeometry(7,16,10),new THREE.MeshBasicMaterial({color:0x0b0616,side:THREE.BackSide}));g.scale.set(1.3,.8,1);CUR.add(g);g.position.set(X.x,X.y,X.z);   /* si vede solo la parete in fondo: davanti c'è il vortice */
- const k=document.createElement('canvas');k.width=k.height=256;const x=k.getContext('2d');x.translate(128,128);   /* spirale disegnata una volta, poi gira */
- const f=x.createRadialGradient(0,0,0,0,0,124);f.addColorStop(0,'rgba(214,150,255,1)');f.addColorStop(.1,'rgba(150,62,236,1)');f.addColorStop(.3,'rgba(62,16,120,.97)');f.addColorStop(.72,'rgba(24,6,52,.95)');f.addColorStop(1,'rgba(20,4,46,0)');x.fillStyle=f;x.beginPath();x.arc(0,0,124,0,6.283);x.fill();
- x.lineCap='round';for(let i=43;i>=0;i--)for(let b=0;b<4;b++){const r=5+i*2.45,r2=r+2.45,a=b*1.5708+i*.05,q=1-i/44,m=.95*q,c=(k,z)=>k+(z-k)*m|0;x.beginPath();x.moveTo(Math.cos(a)*r,Math.sin(a)*r);x.lineTo(Math.cos(a+.05)*r2,Math.sin(a+.05)*r2);x.lineWidth=2+17*q*Math.min(1,i/12+.3);x.strokeStyle=`rgb(${c(30,222)},${c(8,140)},${c(64,255)})`;x.stroke();}
- const S=(map,sx,sy,y,b)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map,blending:b,depthWrite:false,transparent:true}));s.scale.set(sx,sy,1);s.position.set(X.x,y,X.z);CUR.add(s);return s;};
- const tex=new THREE.CanvasTexture(k);tex.colorSpace=THREE.SRGBColorSpace;const vortice=S(tex,17,17,X.y+1,THREE.NormalBlending),alone=S(bagliore('#9a4cf0'),36,26,X.y+7,THREE.AdditiveBlending);vortice.renderOrder=1;
- NUBI.push({userData:{anima:t=>{vortice.material.rotation=-t*.5;alone.material.opacity=.34+.14*Math.sin(t*1.7);}}});}
+/* Portale del Thrax: una grotta vera nel fianco nord delle Oscure e, in fondo, il portale: piccolo, un vortice viola che illumina la roccia.
+   La bocca l'ha già aperta scava(). Il nome e il pulsante vengono da «lair», come per le altre tane */
+function grotta(X,isola){const [lx,lz]=X.lato,[ix,iz]=X.dentro,U=(u,v,e)=>[X.x+lx*u+ix*e,X.y+v,X.z+lz*u+iz*e],PO=U(0,1.4,6.6),r=(i,a)=>(hsh(i)-.5)*2*a;
+ /* cunicolo: anelli uguali alla bocca, sempre più dentro. Colori già pronti: buio, un po' di giorno all'ingresso, viola vicino al portale */
+ const AN=[[1.1,1.05,1.02],[2.6,1.2,1.1],[4.4,1.28,1.14],[6.4,1.14,1],[8.2,.82,.74],[9.3,.42,.42]],GI=[X.bordo].concat(AN.map(([e,a,b],k)=>ARCO.map(([u,v],i)=>U(u*a+r(k*31+i,.42),v*b+(v>.5?r(k*37+i,.5):r(k*41+i,.14)),e+r(k*43+i,.35)))));
+ const p=[],c=[],cc=new THREE.Color(),roc=new THREE.Color(0x4a3a5e);
+ const tri=(a,b,d)=>{const m=[0,1,2].map(k=>(a[k]+b[k]+d[k])/3),q=m.map((v,k)=>PO[k]-v),l=Math.hypot(...q),e=(m[0]-X.x)*ix+(m[2]-X.z)*iz,A=b.map((v,k)=>v-a[k]),B=d.map((v,k)=>v-a[k]),N=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]],nl=Math.hypot(...N)||1;
+  const luce=(.3+.7*Math.abs(N[0]*q[0]+N[1]*q[1]+N[2]*q[2])/nl/l)*.9/(1+l*l/2.2),g=.05+.34*Math.max(0,1-e/3.2),k=1+r(p.length,.16);cc.setRGB((roc.r*g+.36*luce)*k,(roc.g*g+.1*luce)*k,(roc.b*g+.8*luce)*k);p.push(...a,...b,...d);for(let i=0;i<3;i++)c.push(cc.r,cc.g,cc.b);};
+ /* ogni faccia si spezza in facce più piccole un po' mosse, così sembra roccia; il filo della bocca resta dritto, uguale al buco nella parete */
+ const bocca=new Set(X.bordo),mezzo=(a,b)=>{const m=a.map((v,k)=>(v+b[k])/2);if(bocca.has(a)&&bocca.has(b)){bocca.add(m);return m;}const l=Math.hypot(...a.map((v,k)=>v-b[k]))*.15,h=Math.round(m[0]*97+m[1]*311+m[2]*769);return m.map((v,k)=>v+r(h+k*13,l));};
+ const roccia=(a,b,d,n)=>{if(!n)return tri(a,b,d);const x=mezzo(a,b),y=mezzo(b,d),z=mezzo(d,a);roccia(a,x,z,n-1);roccia(x,b,y,n-1);roccia(z,y,d,n-1);roccia(x,y,z,n-1);},FINE=ALTA?2:1;
+ for(let k=1;k<GI.length;k++)for(let i=0,m=ARCO.length;i<m;i++){const j=(i+1)%m,a=GI[k-1][i],b=GI[k-1][j],d=GI[k][j],e=GI[k][i];roccia(a,b,d,FINE);roccia(a,d,e,FINE);}
+ const fondo=U(.2,1.8,9.9),ul=GI.at(-1);ul.forEach((a,i)=>roccia(a,ul[(i+1)%ul.length],fondo,FINE));
+ const cono=(u,v,e,w,h)=>{const pt=U(u+r(u*9+e,.1),v+h,e),b=[0,1,2,3].map(i=>U(u+Math.sin(i*1.571)*w,v,e+Math.cos(i*1.571)*w));b.forEach((q,i)=>tri(q,b[(i+1)%4],pt));};   /* stalattiti (h negativo) e stalagmiti */
+ [[-2.2,6.9,1.3,.42,-2.3],[-.6,7.6,1.9,.5,-1.7],[1.1,7.4,1.2,.38,-2.5],[2.3,6.5,2.3,.4,-1.5],[-3.1,5.9,2.8,.36,-1.4],[.4,7.9,3.7,.45,-2.2],[3.2,5.4,1.1,.3,-1.2]].forEach(q=>cono(...q));
+ [[-3.3,-.2,2.2,.5,1.7],[3.4,-.2,3.4,.55,2.1],[-2.9,-.2,4.9,.45,1.3],[2.7,-.2,5.6,.4,1.1],[3.5,-.2,1.5,.4,1]].forEach(q=>cono(...q));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));CUR.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})));
+ /* massi attorno alla bocca e sulla soglia */
+ const RP=[],RC=[],m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),eu=new THREE.Euler(),ico=new THREE.IcosahedronGeometry(1,0).attributes.position,v3=new THREE.Vector3(),ch=new THREE.Color(ALTA?0x51456a:0x3c304a),sc=new THREE.Color(ALTA?0x322a44:0x181222);
+ const masso=(u,v,e,a,b,d,i)=>{m4.compose(new THREE.Vector3(...U(u,v,e)),q4.setFromEuler(eu.set(hsh(i)*6,hsh(i+1)*6,hsh(i+2)*6)),new THREE.Vector3(a,b,d));const k=cc.copy(sc).lerp(ch,hsh(i+3)*.8);for(let j=0;j<ico.count;j++){v3.fromBufferAttribute(ico,j).applyMatrix4(m4);RP.push(v3.x,v3.y,v3.z);RC.push(k.r,k.g,k.b);}};
+ ARCO.forEach(([u,v],i)=>{if(v<1)return;const g=hsh(i*11);masso(u*1.2+r(i*7,.3),v*1.1+.3,.35+r(i*5,.25),.9+g*.8,.8+hsh(i*13)*.7,.7+hsh(i*17)*.5,i*19+5);masso(u*1.42+r(i*3,.5),v*1.2+r(i*9,.7),.5,.5+g*.6,.5+hsh(i*29)*.9,.55,i*23+77);});
+ [[-5.4,1.6,.5,1,2.6,.8],[5.5,1.9,.55,1.1,2.9,.85],[-4.9,5.2,.6,.9,1.7,.7],[4.8,5.8,.6,1,1.5,.7],[.4,8.6,.45,2,.8,.8],[-2.2,8.3,.6,1.3,.8,.7]].forEach((q,i)=>masso(...q,i*31+900));
+ [[-4.6,-.5,.1,1.3,.7,1],[-3,-.75,-.3,.9,.4,.8],[-1.7,-.6,-.2,.7,.35,.6],[-.2,-.8,-.5,1.2,.4,.9],[1.4,-.7,-.2,.7,.35,.7],[2.7,-.7,-.4,1,.45,.8],[4.4,-.45,.1,1.4,.75,1],[-3.6,.1,-.5,.4,.3,.4],[3.3,-.1,-.7,.45,.35,.4]].forEach((q,i)=>masso(...q,i*47+301));
+ const gr=new THREE.BufferGeometry();gr.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));gr.setAttribute('color',new THREE.Float32BufferAttribute(RC,3));gr.computeVertexNormals();const mm=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});if(ALTA)terrenoAlto(mm,isola);const mr=new THREE.Mesh(gr,mm);mr.castShadow=mr.receiveShadow=true;CUR.add(mr);
+ /* il portale: spirale disegnata una volta, poi gira */
+ const k=document.createElement('canvas');k.width=k.height=256;const x=k.getContext('2d');x.translate(128,128);
+ const f=x.createRadialGradient(0,0,0,0,0,124);f.addColorStop(0,'rgba(236,200,255,1)');f.addColorStop(.12,'rgba(170,84,248,1)');f.addColorStop(.34,'rgba(84,26,160,1)');f.addColorStop(.8,'rgba(44,12,92,1)');f.addColorStop(1,'rgba(120,50,210,0)');x.fillStyle=f;x.beginPath();x.arc(0,0,124,0,6.283);x.fill();
+ x.lineCap='round';for(let i=43;i>=0;i--)for(let b=0;b<4;b++){const r=5+i*2.45,r2=r+2.45,a=b*1.5708+i*.05,q=1-i/44,m=.35+.62*q,h=(k,z)=>k+(z-k)*m|0;x.beginPath();x.moveTo(Math.cos(a)*r,Math.sin(a)*r);x.lineTo(Math.cos(a+.05)*r2,Math.sin(a+.05)*r2);x.lineWidth=4+17*q*Math.min(1,i/12+.3);x.strokeStyle=`rgb(${h(50,232)},${h(14,160)},${h(100,255)})`;x.stroke();}
+ const tex=new THREE.CanvasTexture(k);tex.colorSpace=THREE.SRGBColorSpace;const disco=new THREE.Group(),vortice=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+ disco.position.set(...PO);disco.rotation.y=Math.atan2(-ix,-iz);disco.add(vortice);CUR.add(disco);
+ const S=(w,o,q)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bagliore('#8a3cf0'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:o}));s.scale.set(w,w,1);s.position.set(...q);CUR.add(s);return s;};
+ const alone=S(4.6,.5,U(0,1.4,6.2));
+ NUBI.push({userData:{anima:t=>{vortice.rotation.z=-t*.6;alone.material.opacity=.42+.14*Math.sin(t*1.7);}}});}
 /* Kornos, la luna viola, sopra le Oscure; Lyra, quella pallida, dalla parte opposta (verso le Radianti) */
 /* le due lune, lontane dal mondo e da parti opposte: quella pallida e quella viola */
 function texLuna(c0,c1,ombra){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
@@ -745,7 +787,7 @@ const tv=new THREE.Vector3(),sopra=(a,b,m=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2&&a.y
 function etichette(){const vicino=fuoco?fuoco.d.name:null,L=[],lar=innerWidth,alt=innerHeight;
  for(const t of ET){const k=t.cls,mondo=k==='isola',reg=k==='regione';
   let vis=mondo?!fuoco&&!SOLO:vicino===t.isola&&(reg?POLITICA:!(POLITICA&&(k==='tana'||t.doppio)));
-  if(vis){tv.set(t.p.x,mondo?t.p.y:t.p.y*EX+3,t.p.z).applyMatrix4(W.matrixWorld);const dist=cam.position.distanceTo(tv);tv.project(cam);vis=tv.z<=1&&!(k==='citta'&&dist>260)&&!(reg&&dist>900);}
+  if(vis){tv.set(t.p.x,mondo?t.p.y:(t.p.y<0?t.p.y:t.p.y*EX)+3,t.p.z).applyMatrix4(W.matrixWorld);const dist=cam.position.distanceTo(tv);tv.project(cam);vis=tv.z<=1&&!(k==='citta'&&dist>260)&&!(reg&&dist>900)&&!(k!=='tana'&&!mondo&&cam.position.y<1);}   /* da sotto il bordo si vede solo la parete: niente nomi di città davanti */
   if(vis!==t.vis){t.vis=vis;t.e.style.opacity=vis?1:0;}
   if(!vis)continue;
   if(!t.w){t.w=t.e.offsetWidth;t.h=t.e.offsetHeight;}
@@ -770,14 +812,14 @@ function vola(target,dist,pitch){const from={p:cam.position.clone(),t:ctl.target
  const to={t:target.clone(),p:target.clone().add(dir.multiplyScalar(Math.cos(pitch)*dist)).add(new THREE.Vector3(0,Math.sin(pitch)*dist,0))};
  volo={from,to,t0:performance.now(),dur:1700};}
 /* come vola(), ma da un punto di vista preciso: serve dove si vede bene da un lato solo */
-function volaVista(t,[x,y,z]){volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{t:t.clone(),p:new THREE.Vector3(x,y,z).applyQuaternion(W.quaternion).add(t)},t0:performance.now(),dur:1900};}
+function volaVista(t,q){const [x,y,z]=q.map(v=>v*Math.min(1.45,Math.max(1,.95/cam.aspect)));volo={from:{p:cam.position.clone(),t:ctl.target.clone()},to:{t:t.clone(),p:new THREE.Vector3(x,y,z).applyQuaternion(W.quaternion).add(t)},t0:performance.now(),dur:1900};}
 function mondoPos(v){return v.clone().applyMatrix4(W.matrixWorld);}
 function apri(I){if(NAVE.anim)return;seguiCareless(false);const O=I.off||{x:0,z:0};fuoco=I;$('#mondo').style.display='block';ISOLE.forEach(J=>J.grp.visible=J===I);cieloVerso(I.d.name);luneDa(I.d.name);
  volaIsola(I);
  const s=$('#scheda'),d=I.d;s.innerHTML='';s.classList.toggle('chiusa',$('#viaggi').style.display==='block');const h=document.createElement('h2');h.textContent=d.label.n;h.onclick=()=>s.classList.toggle('chiusa');s.appendChild(h);
  if(d.cities){const ch=document.createElement('div');ch.className='chips';
   d.cities.forEach(c=>{const b=document.createElement('button');b.textContent=c.n;if(c.cap)b.className='cap';b.onclick=()=>vola(mondoPos(new THREE.Vector3(c.x+O.x,c.y*EX,c.z+O.z)),Math.max(c.cap?c.r*3.2:c.r*7,c.cap?(d.pezzi?95:70):(d.pezzi?70:30)),d.pezzi&&!c.cap?.55:.7);ch.appendChild(b);});
-  if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.vista?volaVista(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y*EX,d.lair.z+O.z)),d.lair.vista):vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y*EX*.5,d.lair.z+O.z)),150,.45);ch.insertBefore(b,ch.children[1]||null);}   /* subito dopo la capitale: così si vede senza scorrere */
+  if(d.lair){const b=document.createElement('button');b.className='tana';b.textContent=d.lair.n;b.onclick=()=>d.lair.vista?volaVista(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y,d.lair.z+O.z)),d.lair.vista):vola(mondoPos(new THREE.Vector3(d.lair.x+O.x,d.lair.y*EX*.5,d.lair.z+O.z)),150,.45);ch.insertBefore(b,ch.children[1]||null);}   /* subito dopo la capitale: così si vede senza scorrere */
   s.appendChild(ch);const sm=document.createElement('small');sm.textContent='Tocca un nome per avvicinarti.';s.appendChild(sm);}
  s.style.display='block';}
 /* il telefono si è girato: stessa isola (o il mondo intero) vista bene anche nel nuovo verso */
@@ -1129,7 +1171,7 @@ const KORNOS={x:-630,z:285.8,r:120};   /* dove sta la luna viola; Lyra è dalla 
   const d=apriIsola(d0,alta),G=new THREE.Group();W.add(G);CUR=G;OFF=SPOST[d.name];G.position.set(OFF.x,0,OFF.z);isola(d);const I=ISOLE[ISOLE.length-1];I.grp=G;I.c.x+=OFF.x;I.c.z+=OFF.z;I.off=OFF;
   etichetta(d.label.n,null,'isola',{x:d.label.x,y:30,z:d.label.z},d.name);d.polr.forEach(r=>{if(r.n)etichetta(r.n,null,'regione',{x:r.x,y:r.y,z:r.z},d.name);});
   if(d.trees)abeti(d.trees);if(d.alberi)alberiScuri(d.alberi);if(d.acque)acque(d.acque);if(d.roads)strade(d.roads);if(d.navi)naviFerme(d.navi);if(d.rotte)rotte(d.rotte);
-  if(d.sfera)sfera(d.sfera);if(d.nube)nube(d.nube);if(d.vulcano)vulcano(d.vulcano);if(d.fumi)ciminiere(d.fumi);if(d.faro)faroLuce(d.faro);if(d.cascata)cascata(d.cascata);if(d.fulmini)scariche(d.fulmini);if(d.portale)portale(d.portale);
+  if(d.sfera)sfera(d.sfera);if(d.nube)nube(d.nube);if(d.vulcano)vulcano(d.vulcano);if(d.fumi)ciminiere(d.fumi);if(d.faro)faroLuce(d.faro);if(d.cascata)cascata(d.cascata);if(d.fulmini)scariche(d.fulmini);if(d.portale)grotta(d.portale,d);
   if(d.pezzi){d.pezzi.forEach(p=>PEZZI.push(p));if(LEGGERA)simboliBassa(d);}else if(LEGGERA)simboliGlaciali(d);else{d.cities.forEach(citta);d.hams.forEach(borgo);}   /* le Glaciali non hanno edifici nei dati: si costruiscono qui */
   d.cities.forEach(c=>{luceCitta(c,d);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);ET[ET.length-1].doppio=d.polr.some(r=>r.n===c.n||(r.n||'').startsWith(c.n+' —'));});
   if(d.lair)etichetta(d.lair.n,null,'tana',{x:d.lair.x,y:d.lair.y+(d.lair.su||0),z:d.lair.z},d.name);
