@@ -1,17 +1,26 @@
-# Mappa espansa — Le Isole Frantumate
+# Mappa 3D — Le Isole Frantumate
 
-Mappa 3D del mondo di *The Careless Journey*: le isole che girano intorno al Maelstrom, con rilievi, città e luoghi principali.
-
-- **Mondo intero:** `index.html` (dati in `mondo.json`)
-- **Una sola isola:** `isole/<nome>/` — glaciale, radiante, terrestre, ardente, oscuro, folgorante, ramsgate
+La mappa 3D del mondo di *The Careless Journey*: le isole che girano intorno al Maelstrom, con rilievi, città, tane e viaggi.
 
 Indirizzo: https://zzago-dm.github.io/mappa_espansa/
 
-Comandi: trascina per girare, pizzica o rotella per lo zoom, tocca un'isola per avvicinarti.
-Pulsanti: rotazione sì/no, rilievi sì/no, vista fisica/politica.
+## Che cosa c'è
 
-**⛵ Viaggi:** l'aeronave parte da dove è ormeggiata e vola fino alla meta scelta, seguendo le stesse rotte e gli stessi giorni
-della Mappa del Mondo del sito (`dati/viaggi.js` della campagna). La posizione della nave è la stessa del sito, su questo dispositivo.
+- `index.html` — la pagina, unica: stile, comandi e programma.
+- `dati/` — un file per isola (`glaciale.json`…), più uno per isola con quello che serve solo in qualità Alta (`glaciale-alta.json`…). `viaggi.json` è la copia di scorta dei viaggi: di norma si usano quelli del sito completo (`careless-journey/dati/viaggi.js`).
+- `isole/<nome>/` — indirizzi delle singole isole: aprono la stessa mappa già su quell'isola (`…/mappa_espansa/#glaciale`).
+- `lib/three/` — three.js r160, `font/` — Cinzel.
+- `strumenti/dati.js` — apre e richiude i dati compatti.
 
-Per aggiornare i dati: `python3 gen.py` e poi `python3 viaggi_json.py <cartella careless-journey>` (nella cartella di lavoro della mappa).
-La nave degli Slayer è la Careless, la nave vichinga a testa di drago; le altre aeronavi del mondo (Ramsgate, Radiante) hanno il modello di Ramsgate.
+## Cambiare qualcosa
+
+- **Un nome, un sottotitolo, il colore di un territorio:** è scritto in chiaro in `dati/<isola>.json` (`label`, `cities`, `polr`, `lair`).
+- **Terreno, alberi, edifici:** `node strumenti/dati.js apri`, si modificano i file in `leggibili/` (non va su GitHub), poi `node strumenti/dati.js chiudi`.
+- **Tempi e rotte dei viaggi:** nel sito completo, `dati/viaggi.js`. La copia di scorta va aggiornata a mano.
+
+## Da sapere
+
+- **Qualità:** Alta ha ombre, acqua e terreno realistici e tutte le città; Bassa ha un simbolo al posto delle città, metà alberi e 30 fotogrammi al secondo quando non si tocca niente. Sui dispositivi deboli la pagina propone Bassa; se in Alta va a scatti lo dice e offre di cambiare.
+- **La nave:** è la stessa del sito completo, su questo dispositivo (`tcj-vg-<player>`, oppure `tcj-vg` per i visitatori).
+- **Senza 3D:** se il browser non può usare la scheda video compare un messaggio con il collegamento alla Mappa del Mondo del sito.
+- Il menu dei siti e la barra dei turni arrivano da `careless-journey/js/siti-menu.js`.
