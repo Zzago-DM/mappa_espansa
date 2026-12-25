@@ -1003,6 +1003,8 @@ function fondi(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().inve
  altri.forEach(o=>{o.matrix.multiplyMatrices(inv,o.matrixWorld);o.matrix.decompose(o.position,o.quaternion,o.scale);G.add(o);});return G;}
 /* le altre aeronavi del mondo (porto di Ramsgate, creste del Radiante): il modello di Ramsgate, più piccolo */
 let NAVE_TIPO=null;
+/* la Careless: in Alta il modello dettagliato (careless.js e careless.webp); in Bassa, o se i file non arrivano, quello semplice */
+async function modelloCareless(){if(ALTA)try{const[m,t]=await Promise.all([import('./careless.js'),new THREE.TextureLoader().loadAsync('careless.webp')]);return m.careless(THREE,t,1.7);}catch(e){}return aeronaveVichinga();}
 function naviFerme(L){if(!NAVE_TIPO)NAVE_TIPO=fondi(aeronave());const S=SCALA_NAVE*.8,sc=new THREE.Vector3(S,S,S),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),m=new THREE.Matrix4();
  const N=NAVE_TIPO.children.map(o=>{const i=new THREE.InstancedMesh(o.geometry,o.material,L.length);i.castShadow=o.castShadow;CUR.add(i);return i;});
  AGG.push(()=>{L.forEach(([x,y,z,r],k)=>{m.compose(p.set(x,y*EX+S*.42,z),q.setFromAxisAngle(up,r),sc);N.forEach(i=>i.setMatrixAt(k,m));});N.forEach(i=>{i.instanceMatrix.needsUpdate=true;i.computeBoundingSphere();});});}
@@ -1117,7 +1119,7 @@ async function preparaViaggi(){if(SOLO){$('#btn-viaggi').style.display='none';re
  NAVE.dati=typeof VG_VIAGGI!=='undefined'?{L:VG_LUOGHI,V:VG_VIAGGI,C:VG_CIELO}:await fetch('dati/viaggi.json').then(r=>r.json()).catch(()=>null);if(!NAVE.dati){$('#btn-viaggi').style.display='none';return;}
  const s=leggiNave();NAVE.pos=s.pos;NAVE.c=s.c;NAVE.v=s.v||null;NAVE.sel={da:NAVE.pos,a:'',c:NAVE.c,ct:''};
  NAVE.citta=null;try{const q=JSON.parse(localStorage.getItem('tcj-m3d-citta')||'null');if(q&&q.pos===NAVE.pos&&!NAVE.v)NAVE.citta=q.citta||null;}catch(e){}
- NAVE.g=fondi(aeronaveVichinga());NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);mettiNave();AGG.push(()=>{NAVE.g&&mettiNave();});mostraBtnCareless();
+ NAVE.g=fondi(await modelloCareless());NAVE.g.scale.setScalar(SCALA_NAVE);W.add(NAVE.g);mettiNave();AGG.push(()=>{NAVE.g&&mettiNave();});mostraBtnCareless();
  const P=$('#viaggi');
  $('#btn-viaggi').onclick=()=>{const on=P.style.display!=='block';P.style.display=on?'block':'none';$('#btn-viaggi').classList.toggle('on',on);if(on){altro(false);$('#scheda').classList.add('chiusa');if(!NAVE.anim)rileggiNave();}};
  /* la nave spostata dal sito completo in un'altra scheda si muove anche qui */
