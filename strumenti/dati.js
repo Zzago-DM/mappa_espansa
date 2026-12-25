@@ -70,10 +70,10 @@ function apriPezzi(o, d){ if(!o) return []; const k = fine(d) * 100, t = apriCol
 /* ---------- isola leggibile <-> due file ---------- */
 const NUDI = ["h", "u", "bio", "pol", "trees", "alberi", "pezzi"];
 function chiudi(d){
-  const base = {}, alta = {}; for(const k in d) if(!NUDI.includes(k)) base[k] = d[k];
+  const base = {}, alta = {}; for(const k in d) if(!NUDI.includes(k) && k !== "extra") base[k] = d[k];
   base.h = griglia(d.h, d.nx, PASSO.h); base.u = griglia(d.u, d.nx, PASSO.u); base.bio = corse(d.bio); base.pol = corse(d.pol);
-  for(const n of ["trees", "alberi"]) if(d[n]){ const m = Math.ceil(d[n].length * .5); base[n] = alberi(d[n].slice(0, m), d); alta[n] = alberi(d[n].slice(m), d); }   /* in Bassa metà degli alberi */
-  if(d.pezzi){ const si = perBassa(d); base.pezzi = pezzi(d.pezzi.filter(si), d); alta.pezzi = pezzi(d.pezzi.filter(p => !si(p)), d); if(d.name === "radiante" && !d.pirati) base.pirati = casePirata(d); }
+  for(const n of ["trees", "alberi"]) if(d[n]){ const m = Math.ceil(d[n].length * (d.bassa || .5)); base[n] = alberi(d[n].slice(0, m), d); alta[n] = alberi(d[n].slice(m), d); }   /* in Bassa solo una parte degli alberi: d.bassa, di norma metà */
+  if(d.pezzi){ const si = perBassa(d); base.pezzi = pezzi(d.pezzi.filter(si), d); alta.pezzi = pezzi(d.pezzi.filter(p => !si(p)).concat(d.extra || []), d); if(d.extra) base.nextra = d.extra.length; if(d.name === "radiante" && !d.pirati) base.pirati = casePirata(d); }
   return { base, alta };
 }
 function apri(base, alta){
@@ -82,6 +82,7 @@ function apri(base, alta){
   const y = (x, z) => { const v = d.h[Math.round((z - d.z0) / d.step) * d.nx + Math.round((x - d.x0) / d.step)]; return v ? +(v / 600 - 1).toFixed(3) : 0; };
   for(const n of ["trees", "alberi"]) if(base[n]) d[n] = apriAlberi(base[n], d, y).concat(alta[n] ? apriAlberi(alta[n], d, y) : []);
   if(base.pezzi || alta.pezzi) d.pezzi = apriPezzi(base.pezzi, d).concat(apriPezzi(alta.pezzi, d));
+  if(d.nextra){ d.extra = d.pezzi.splice(-d.nextra); delete d.nextra; }   /* funghi e alberi tondi che ci sono solo in Alta */
   return d;
 }
 module.exports = { chiudi, apri, ISOLE };

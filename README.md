@@ -7,6 +7,7 @@ Indirizzo: https://zzago-dm.github.io/mappa_espansa/
 ## Che cosa c'è
 
 - `index.html` — la pagina, unica: stile, comandi e programma.
+- `edifici.js` — solo in qualità Alta: case, mura, strade e piazze di città e villaggi, e il margine dei boschi. Zoa Shia (due pentagoni) e Anrai (pianta del villaggio) hanno la loro forma; gli altri villaggi nascono da un numero (`paese`): cambiandolo cambia la forma. Se il file manca, la mappa mostra gli edifici semplici.
 - `dati/` — un file per isola (`glaciale.json`…), più uno per isola con quello che serve solo in qualità Alta (`glaciale-alta.json`…). `viaggi.json` è la copia di scorta dei viaggi: di norma si usano quelli del sito completo (`careless-journey/dati/viaggi.js`).
 - `isole/<nome>/` — indirizzi delle singole isole: aprono la stessa mappa già su quell'isola (`…/mappa_espansa/#glaciale`).
 - `lib/three/` — three.js r160, `font/` — Cinzel.

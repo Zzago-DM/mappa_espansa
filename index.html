@@ -13,7 +13,7 @@ var ISOLE_NOMI=["ramsgate","ardente","radiante","folgorante","glaciale","oscuro"
 /* la qualità, se è già decisa: scelta ricordata, oppure appena cambiata dalla voce «Qualità» */
 var QUAL=null,RIPRESA=null;try{RIPRESA=JSON.parse(sessionStorage.getItem("tcj-m3d-ripresa")||"null");sessionStorage.removeItem("tcj-m3d-ripresa");QUAL=RIPRESA?RIPRESA.q:localStorage.getItem("tcj-m3d-chiedi")==="no"?localStorage.getItem("tcj-m3d-qualita"):null;}catch(e){}
 /* byte dei file di dati, per la percentuale: [quelli di tutti, quelli in più di Alta]. Li aggiorna strumenti/dati.js */
-var PESI={"ramsgate":[108034,146926],"ardente":[208504,21127],"radiante":[247847,34614],"folgorante":[328084,112812],"glaciale":[195266,5968],"oscuro":[200177,113793],"terrestre":[518700,96041]};
+var PESI={"ramsgate":[121130,194760],"ardente":[208504,21127],"radiante":[247847,34614],"folgorante":[378789,132916],"glaciale":[200245,64772],"oscuro":[212695,180677],"terrestre":[596912,262840]};
 /* i dati partono subito, anche mentre si sceglie la qualità: un file per isola, più uno per isola in Alta (li prepara strumenti/dati.js). Si contano i byte che arrivano */
 var CONTO={presi:0,tot:0,max:0,fermo:false};
 async function prendi(n,alta){CONTO.tot+=PESI[n][alta?1:0];var r=await fetch("dati/"+n+(alta?"-alta":"")+".json"),pz=[],x;if(!r.ok)throw new Error("i dati non rispondono ("+r.status+")");
@@ -708,7 +708,7 @@ function rotte(R){const mat=new THREE.LineDashedMaterial({color:0xffe46a,dashSiz
 /* alberi alti delle Oscure: tronco scuro e chioma larga con un lieve bagliore */
 function alberiScuri(T){const COL=[0x2e2a52,0x3a2e5e,0x24406a,0x2a5a6a,0x4a3a7a].map(c=>new THREE.Color(c));
  const gT=new THREE.CylinderGeometry(.18,.3,4.2,LEGGERA?4:6,1,true);gT.translate(0,2.1,0);
- const gC=new THREE.IcosahedronGeometry(1.6,ALTA?1:0);gC.scale(1,.8,1);gC.translate(0,4.6,0);
+ const gC=ALTA?new THREE.SphereGeometry(1.6,7,5):new THREE.IcosahedronGeometry(1.6,0);gC.scale(1,.8,1);gC.translate(0,4.6,0);
  const mC=new THREE.MeshStandardMaterial({flatShading:true,roughness:.8});
  mC.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance+=vColor.rgb*0.35;\n#endif');};
  if(ALTA)chiomaAlta(mC,'s',3.2,5.9);
@@ -1175,13 +1175,14 @@ const KORNOS={x:-630,z:285.8,r:120};   /* dove sta la luna viola; Lyra è dalla 
  if(SOLO){MAEL.visible=false;luceM.visible=false;$('#giro').style.display='none';const n=D[0][0].label.n;document.title=n+' — Mappa 3D';$('.top h1').textContent=n;$('.top p').textContent='Vista dell’isola';}
  /* isole più lontane dal Maelstrom (almeno +20%) e più o meno alla stessa distanza fra loro */
  const SPOST={};D.forEach(([d])=>{const x=d.label.x,z=d.label.z,r=Math.hypot(x,z)||1,r2=SOLO?r:(d.name==='ramsgate'?r*2.4:Math.max(r*1.44,1200));SPOST[d.name]={x:x*(r2/r-1),z:z*(r2/r-1),cx:x,cz:z};});
- NAVE.spost=SPOST;lune(KORNOS);
+ NAVE.spost=SPOST;lune(KORNOS);const EDI=ALTA?await import('./edifici.js').catch(()=>null):null;   /* se non arriva restano gli edifici semplici */
  for(const [i,[d0,alta]] of D.entries()){$('#pct').textContent='Costruisco le isole… '+(i+1)+' di '+D.length;await new Promise(r=>setTimeout(r));   /* un respiro tra un'isola e l'altra: la pagina non resta bloccata */
   const d=apriIsola(d0,alta),G=new THREE.Group();W.add(G);CUR=G;OFF=SPOST[d.name];G.position.set(OFF.x,0,OFF.z);isola(d);const I=ISOLE[ISOLE.length-1];I.grp=G;I.c.x+=OFF.x;I.c.z+=OFF.z;I.off=OFF;
   etichetta(d.label.n,null,'isola',{x:d.label.x,y:30,z:d.label.z},d.name);d.polr.forEach(r=>{if(r.n)etichetta(r.n,null,'regione',{x:r.x,y:r.y,z:r.z},d.name);});
+  if(EDI)EDI.realistica(d,{THREE,gruppo:G,agg:AGG,EX:()=>EX,arricchisci,metti,cam,ogni:f=>NUBI.push({userData:{anima:f}}),ombre:()=>{omV=true;}});   /* Alta: città ed edifici veri */
   if(d.trees)abeti(d.trees);if(d.alberi)alberiScuri(d.alberi);if(d.acque)acque(d.acque);if(d.roads)strade(d.roads);if(d.navi)naviFerme(d.navi);if(d.rotte)rotte(d.rotte);
   if(d.sfera)sfera(d.sfera);if(d.nube)nube(d.nube);if(d.vulcano)vulcano(d.vulcano);if(d.fumi)ciminiere(d.fumi);if(d.faro)faroLuce(d.faro);if(d.cascata)cascata(d.cascata);if(d.fulmini)scariche(d.fulmini);if(d.portale)grotta(d.portale,d);
-  if(d.pezzi){d.pezzi.forEach(p=>PEZZI.push(p));if(LEGGERA)simboliBassa(d);}else if(LEGGERA)simboliGlaciali(d);else{d.cities.forEach(citta);d.hams.forEach(borgo);}   /* le Glaciali non hanno edifici nei dati: si costruiscono qui */
+  if(d.pezzi){d.pezzi.forEach(p=>PEZZI.push(p));if(LEGGERA)simboliBassa(d);}else if(LEGGERA)simboliGlaciali(d);else if(!d.fatto){d.cities.forEach(citta);d.hams.forEach(borgo);}   /* le Glaciali non hanno edifici nei dati: si costruiscono qui */
   d.cities.forEach(c=>{luceCitta(c,d);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);ET[ET.length-1].doppio=d.polr.some(r=>r.n===c.n||(r.n||'').startsWith(c.n+' —'));});
   if(d.lair)etichetta(d.lair.n,null,'tana',{x:d.lair.x,y:d.lair.y+(d.lair.su||0),z:d.lair.z},d.name);
   costruisci();PEZZI.length=0;CUR=W;OFF=null;}
