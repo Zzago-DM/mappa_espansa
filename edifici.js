@@ -240,8 +240,7 @@ class Cantiere{
   /* tutta l'isola in un pezzo solo, per la vista del mondo */
   const TUT={};for(const g of this.gr)for(const n in g.L)(TUT[n]=TUT[n]||[]).push(...g.L[n]);const isola=this.lontano(TUT,G,mat);isola.visible=false;let mondo=false;d.edifici=Object.values(TUT).reduce((a,l)=>a+l.length,0);
   /* da vicino gli edifici veri, da lontano quelli semplici */
-  const c=new THREE.Vector3(),gr=this.gr;const NA=(d.trees||d.alberi||[]).length,meno=()=>Math.round(NA/(d.folti||1));let AL=null,fitto=true;K.ogni(()=>{if(!G.visible)return;
-   if(d.folti){AL=AL||G.children.filter(m=>m.isInstancedMesh&&m.count===NA);c.set(d.label.x,0,d.label.z).applyMatrix4(G.matrixWorld);const on=K.cam.position.distanceTo(c)<1300;if(on!==fitto){fitto=on;AL.forEach(m=>m.count=on?NA:meno());K.ombre();}}
+  const c=new THREE.Vector3(),gr=this.gr;K.ogni(()=>{if(!G.visible)return;
 {c.set(d.label.x,0,d.label.z).applyMatrix4(G.matrixWorld);const m=K.cam.position.distanceTo(c)>(mondo?1200:1300);if(m!==mondo){mondo=m;isola.visible=m;for(const g of gr){g.on=false;g.V.forEach(o=>o.visible=false);g.B.forEach(o=>o.visible=!m);}K.ombre();}if(m)return;}
    for(const g of gr){c.set(g.x,0,g.z).applyMatrix4(G.matrixWorld);const on=K.cam.position.distanceTo(c)<g.vic*(g.on?1.08:1);if(on!==g.on){g.on=on;g.V.forEach(m=>m.visible=on);g.B.forEach(m=>m.visible=!on);K.ombre();}}});}
 }
@@ -533,7 +532,7 @@ MOD.aLab=F(x=>{x.cil(0,-.8,0,1.12,1.04,.95,14,0x7a6a54);x.cil(0,.15,0,.98,.94,.6
 MOD.gradino=F(x=>{x.box(0,-.28,0,.8,.34,.46,0xe8dfcf);for(const s of[-1,1])x.box(s*.44,-.28,0,.08,.44,.46,0xd9cfbd);});
 
 /* boschi: alberi più piccoli e più fitti, mai dentro alle case o sulle strade */
-function bosco(d,C,T,k,mol,lar,col){d.folti=mol;const o=[],N=T.length*mol,Q=C.radure||[],vic=(x,z)=>{let m=9;for(const r of Q){const q=Math.hypot(x-r.x,z-r.z)-r.r;if(q>m)continue;if(dentroP(r.F,x,z))return -1;m=Math.min(m,bordo(r.F,x,z));}return m;};
+function bosco(d,C,T,k,mol,lar,col){const o=[],N=T.length*mol,Q=C.radure||[],vic=(x,z)=>{let m=9;for(const r of Q){const q=Math.hypot(x-r.x,z-r.z)-r.r;if(q>m)continue;if(dentroP(r.F,x,z))return -1;m=Math.min(m,bordo(r.F,x,z));}return m;};
  const met=(x,y,z,t,i)=>{const e=vic(x,z);if(e<.3)return;const s=t[3]*k*(.8+H(i+.2)*.45)*(.62+.38*Math.min(1,e/6));if(!C.libero(x,z,0,.34,.34,false))return;o.push(col?[x,y,z,s,t[4]]:[x,y,z,s]);};
  for(let i=0;i<N;i++){const t=T[i%T.length],g=Math.floor(i/T.length);let x=t[0],z=t[2],y=t[1];if(g){const a=H(i)*6.283,r=(.45+H(i+.5))*lar;x+=Math.sin(a)*r;z+=Math.cos(a)*r;y=C.y(x,z);if(y===null||C.acqua(x,z))continue;}met(x,y,z,t,i);}
  /* il margine del bosco: alberi fitti fin sotto ai villaggi, ma non sulle strade */
@@ -545,3 +544,34 @@ export function realistica(d,K){THREE=K.THREE;const f=FARE[d.name];if(!f)return;
  /* i pezzi arrivano già aperti per il disegno: qui si guardano nella forma breve [tipo,x,y,z,alto,larg,h,prof,giro,colore,rilievo] */
  if(d.pezzi)d.pezzi=d.pezzi.map(p=>{const q=[p[0],p[1]+p[4],p[2],p[3]+p[6],p[5],p[7],p[8],p[9],p[10],typeof p[11]==='string'?p[11]:'#'+new THREE.Color(p[11]).getHexString(),p[12]];q.o=p;return q;});
  f(d,C);if(d.pezzi)d.pezzi=d.pezzi.map(q=>q.o);C.fine();d.fatto=true;}
+
+/* ---------- alberi e funghi: tutti, ma ognuno con il dettaglio che si riesce a vedere ----------
+   Ogni isola è divisa a zone: si disegnano solo quelle inquadrate. Vicino la forma completa, poi una con meno facce, lontano una essenziale.
+   Nella vista del mondo ogni tipo è un oggetto solo. Le quantità non cambiano mai. */
+export function zone(K){THREE=K.THREE;const G=K.gruppo,Z=G.userData.zone||[],V3=THREE.Vector3,tutte=[],mondi=[];if(!Z.length)return;
+ /* unisce più forme in una: [forma, tinta rispetto al colore dell'albero] */
+ const unisci=L=>{const p=[],c=[];for(const[g0,t]of L){const g=g0.index?g0.toNonIndexed():g0,a=g.attributes.position.array;for(let i=0;i<a.length;i++)p.push(a[i]);for(let i=0;i<a.length/3;i++)c.push(...t);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g;};
+ const punta=(r,h,n,y)=>{const g=K.punta(r,h,n);g.translate(0,y,0);return g;},cil=(a,b,h,n,y,su=true)=>{const g=new THREE.CylinderGeometry(a,b,h,n,1,su);g.translate(0,y,0);return g;};
+ const c1=new THREE.Color(0x2f4b40),c2=new THREE.Color(0x3d5c4f),rel=[c2.r/c1.r,c2.g/c1.g,c2.b/c1.b],U=[1,1,1];
+ const tondo=(g,r,y)=>{g.scale(r[0],r[1],r[0]);g.translate(0,y,0);return g;};
+ const FORME={abete:()=>[unisci([[punta(.76,1.9,4,1.55),U],[punta(.52,1.4,4,2.55),rel],[cil(.12,.15,.7,3,.35),[.9,.7,.6]]]),unisci([[punta(.74,2.7,4,1.95),[1.08,1.06,1.06]]])],
+  scuro:()=>[unisci([[tondo(new THREE.IcosahedronGeometry(1.66,0),[1,.8],4.6),U],[cil(.18,.3,3.6,3,1.8),[.3,.25,.25]]]),unisci([[tondo(new THREE.OctahedronGeometry(1.8,0),[1,.8],4.6),U],[cil(.2,.3,3.4,3,1.7),[.3,.25,.25]]])],
+  cappello:()=>[new THREE.SphereGeometry(1,9,4,0,TAU,0,Math.PI/2),new THREE.SphereGeometry(1.03,7,2,0,TAU,0,Math.PI/2)],
+  gambo:()=>[new THREE.CylinderGeometry(.7,1,1,5,1,true),new THREE.CylinderGeometry(.75,1.05,1,3,1,true)],
+  sfera:()=>[new THREE.SphereGeometry(1.02,8,6),new THREE.IcosahedronGeometry(1.08,0)]};
+ for(const z of Z){if(!FORME[z.tipo])continue;const A=z.M[0],n=A.count,[g1,g2]=FORME[z.tipo](),m2=z.mat?z.mat():A.material;z.M.forEach(m=>{m.visible=false;});
+  /* il mondo intero: stessi elementi, forma essenziale, un oggetto solo */
+  const W=new THREE.InstancedMesh(g2,m2,n);W.instanceMatrix=A.instanceMatrix;W.instanceColor=A.instanceColor;W.receiveShadow=true;W.visible=false;G.add(W);mondi.push(W);
+  let celle=null;K.agg.push(()=>{const a=A.instanceMatrix.array;
+   if(!celle){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const gr=[];for(let i=0;i<n;i++){const x=a[i*16+12],w=a[i*16+14];x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,w);z1=Math.max(z1,w);gr.push(Math.cbrt(Math.abs(Math.hypot(a[i*16],a[i*16+2])*a[i*16+5]*Math.hypot(a[i*16+8],a[i*16+10]))));}
+    A.geometry.computeBoundingSphere();gr.sort((p,q)=>p-q);const mis=gr[Math.floor(n*.75)]*Math.min(1.7,A.geometry.boundingSphere.radius),q=Math.max(x1-x0,z1-z0)/9+.01,M=new Map();
+    for(let i=0;i<n;i++){const k=Math.floor((a[i*16+12]-x0)/q)+'_'+Math.floor((a[i*16+14]-z0)/q);(M.get(k)||M.set(k,[]).get(k)).push(i);}
+    celle=[...M.values()].map(L=>{const mt=new THREE.InstancedBufferAttribute(new Float32Array(L.length*16),16),co=j=>{const c=z.M[j].instanceColor;if(!c)return null;const o=new Float32Array(L.length*3);L.forEach((i,k)=>{o[k*3]=c.array[i*3];o[k*3+1]=c.array[i*3+1];o[k*3+2]=c.array[i*3+2];});return new THREE.InstancedBufferAttribute(o,3);},c0=co(0);
+     const fa=(g,m,c)=>{const o=new THREE.InstancedMesh(g,m,L.length);o.instanceMatrix=mt;o.instanceColor=c;o.castShadow=o.receiveShadow=true;o.visible=false;G.add(o);return o;};
+     const C={L,mt,c:new V3(),r:0,liv:-1,vic:mis*75,lon:mis*230,S:[z.M.map((m,j)=>fa(m.geometry,m.material,j?co(j):c0)),[fa(g1,m2,c0)],[fa(g2,m2,c0)]]};C.S.flat().forEach(o=>o.boundingSphere=new THREE.Sphere());tutte.push(C);return C;});}
+   for(const C of celle){const b=C.mt.array;C.L.forEach((i,k)=>{for(let j=0;j<16;j++)b[k*16+j]=a[i*16+j];});C.mt.needsUpdate=true;const o=C.S[0][0];o.boundingSphere=null;o.computeBoundingSphere();const s=o.boundingSphere;s.radius*=1.05;C.c.copy(s.center);C.r=s.radius;C.S.flat().forEach(m=>m.boundingSphere=s);}
+   A.instanceMatrix.needsUpdate=true;W.boundingSphere=null;W.computeBoundingSphere();});}
+ const p=new V3(),t=new V3(),inv=new THREE.Matrix4();let mondo=null;
+ K.ogni(()=>{if(!G.visible||!tutte.length)return;p.copy(K.cam.position).applyMatrix4(inv.copy(G.matrixWorld).invert());if(!t.x&&!t.z){tutte.forEach(C=>t.addScaledVector(C.c,1/tutte.length));}
+  const m=p.distanceTo(t)>(mondo?1200:1300);if(m!==mondo){mondo=m;mondi.forEach(o=>o.visible=m);if(m)tutte.forEach(C=>{C.liv=-1;C.S.flat().forEach(o=>o.visible=false);});K.ombre();}if(m)return;
+  for(const C of tutte){const e=p.distanceTo(C.c)-C.r,l=e<C.vic*(C.liv===0?1.08:1)?0:e<C.lon*(C.liv===2?1:1.08)?1:2;if(l!==C.liv){if(C.liv<0)K.ombre();C.liv=l;C.S.forEach((L,i)=>L.forEach(o=>o.visible=i===l));}}});}

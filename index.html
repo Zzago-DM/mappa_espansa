@@ -582,7 +582,10 @@ function abeti(T){
  const A=mk(g1,0x2f4b40),B=mk(g2,0x3d5c4f),C=mk(g0,0x4a3a2e);
  AGG.push(()=>{for(let i=0;i<A.count;i++){const t=T[i],s=t[3]*.9*.56;metti(A,i,t[0],t[1]*EX-.2,t[2],i,s,s,s);}B.instanceMatrix.array.set(A.instanceMatrix.array);C.instanceMatrix.array.set(A.instanceMatrix.array);
   A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=C.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();});
+ aZone('abete',[A,B,C],()=>chiomaAlta(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}),'a',.6,3.25));
 }
+/* Alta: gli elementi numerosi (alberi, funghi) si annotano qui; edifici.js li divide a zone e li disegna più semplici da lontano */
+function aZone(tipo,M,mat){if(ALTA)(CUR.userData.zone=CUR.userData.zone||[]).push({tipo,M,mat});}
 
 /* ---------- laghi e fiumi (scavati nel terreno dal generatore) ---------- */
 function acque(A){const gelo=!!A.gelo,M=new THREE.MeshStandardMaterial({color:new THREE.Color(A.col),roughness:gelo?.35:.12,metalness:gelo?.05:.25,transparent:true,opacity:gelo?.94:.82,
@@ -660,7 +663,7 @@ function costruisci(){
   if(ALTA&&t!=='cri'&&t!=='lanterna'&&t!=='cappello')muroAlto(MT,t);if(ALTA&&(t==='torre'||t==='cri')){MT.envMapIntensity=.32;ENV_M.push(MT);}
   const M=new THREE.InstancedMesh(G[t],MT,L.length);
   L.forEach((p,i)=>M.setColorAt(i,cc.set(p[11])));M.castShadow=M.receiveShadow=true;CUR.add(M);
-  AGG.push(()=>{L.forEach((p,i)=>{if(p.length<=13){metti(M,i,p[1]+p[4],(p[12]?p[2]*EX:p[2])+p[5],p[3]+p[6],p[10],p[7],p[8],p[9]);return;}q.setFromEuler(eu.set(p[13],p[10],p[14]));v.set(p[1]+p[4],(p[12]?p[2]*EX:p[2])+p[5],p[3]+p[6]);s.set(p[7],p[8],p[9]);m4.compose(v,q,s);M.setMatrixAt(i,m4);});M.instanceMatrix.needsUpdate=true;M.computeBoundingSphere();});}}
+  AGG.push(()=>{L.forEach((p,i)=>{if(p.length<=13){metti(M,i,p[1]+p[4],(p[12]?p[2]*EX:p[2])+p[5],p[3]+p[6],p[10],p[7],p[8],p[9]);return;}q.setFromEuler(eu.set(p[13],p[10],p[14]));v.set(p[1]+p[4],(p[12]?p[2]*EX:p[2])+p[5],p[3]+p[6]);s.set(p[7],p[8],p[9]);m4.compose(v,q,s);M.setMatrixAt(i,m4);});M.instanceMatrix.needsUpdate=true;M.computeBoundingSphere();});if(L.length>250)aZone(t,[M]);}}
 
 /* cappelle dei funghi: brillano del loro stesso colore */
 function fungoMat(){const m=new THREE.MeshStandardMaterial({flatShading:true,roughness:.5});
@@ -709,13 +712,13 @@ function rotte(R){const mat=new THREE.LineDashedMaterial({color:0xffe46a,dashSiz
 function alberiScuri(T){const COL=[0x2e2a52,0x3a2e5e,0x24406a,0x2a5a6a,0x4a3a7a].map(c=>new THREE.Color(c));
  const gT=new THREE.CylinderGeometry(.18,.3,4.2,LEGGERA?4:6,1,true);gT.translate(0,2.1,0);
  const gC=ALTA?new THREE.SphereGeometry(1.6,7,5):new THREE.IcosahedronGeometry(1.6,0);gC.scale(1,.8,1);gC.translate(0,4.6,0);
- const mC=new THREE.MeshStandardMaterial({flatShading:true,roughness:.8});
- mC.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance+=vColor.rgb*0.35;\n#endif');};
- if(ALTA)chiomaAlta(mC,'s',3.2,5.9);
+ const chioma=o=>{const m=new THREE.MeshStandardMaterial({flatShading:true,roughness:.8,...o});
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance+=vColor.rgb*0.35;\n#endif');};
+  if(ALTA)chiomaAlta(m,'s',3.2,5.9);return m;},mC=chioma();
  const A=new THREE.InstancedMesh(gT,new THREE.MeshStandardMaterial({color:0x2a2026,flatShading:true}),T.length),B=new THREE.InstancedMesh(gC,mC,T.length);
  for(let i=0;i<T.length;i++)B.setColorAt(i,COL[T[i][4]]);A.castShadow=B.castShadow=true;B.receiveShadow=true;CUR.add(A);CUR.add(B);
  AGG.push(()=>{for(let i=0;i<T.length;i++){const t=T[i],s=t[3]*.56;metti(A,i,t[0],t[1]*EX-.2,t[2],i*1.7,s,s*1.15,s);}B.instanceMatrix.array.set(A.instanceMatrix.array);
-  A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();B.computeBoundingSphere();});}
+  A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=true;A.computeBoundingSphere();B.computeBoundingSphere();});aZone('scuro',[B,A],()=>chioma({vertexColors:true}));}
 /* Portale del Thrax: una grotta vera nel fianco nord delle Oscure e, in fondo, il portale: piccolo, un vortice viola che illumina la roccia.
    La bocca l'ha già aperta scava(). Il nome e il pulsante vengono da «lair», come per le altre tane */
 function grotta(X,isola){const [lx,lz]=X.lato,[ix,iz]=X.dentro,U=(u,v,e)=>[X.x+lx*u+ix*e,X.y+v,X.z+lz*u+iz*e],PO=U(0,1.4,6.6),r=(i,a)=>(hsh(i)-.5)*2*a;
@@ -1185,7 +1188,7 @@ const KORNOS={x:-630,z:285.8,r:120};   /* dove sta la luna viola; Lyra è dalla 
   if(d.pezzi){d.pezzi.forEach(p=>PEZZI.push(p));if(LEGGERA)simboliBassa(d);}else if(LEGGERA)simboliGlaciali(d);else if(!d.fatto){d.cities.forEach(citta);d.hams.forEach(borgo);}   /* le Glaciali non hanno edifici nei dati: si costruiscono qui */
   d.cities.forEach(c=>{luceCitta(c,d);etichetta(c.n,c.cap?c.sub:null,'citta'+(c.cap?' cap':''),c,d.name);ET[ET.length-1].doppio=d.polr.some(r=>r.n===c.n||(r.n||'').startsWith(c.n+' —'));});
   if(d.lair)etichetta(d.lair.n,null,'tana',{x:d.lair.x,y:d.lair.y+(d.lair.su||0),z:d.lair.z},d.name);
-  costruisci();PEZZI.length=0;CUR=W;OFF=null;}
+  costruisci();PEZZI.length=0;if(EDI&&EDI.zone)EDI.zone({THREE,gruppo:G,agg:AGG,cam,ogni:f=>NUBI.push({userData:{anima:f}}),ombre:()=>{omV=true;},punta});CUR=W;OFF=null;}
  AGG.forEach(f=>f());W.updateMatrixWorld();await preparaViaggi();preparaVetrina();applicaNotte();
  $('#carico').style.opacity=0;setTimeout(()=>$('#carico').remove(),900);
  if(SOLO){apri(ISOLE[0]);cam.position.copy(volo.to.p);ctl.target.copy(volo.to.t);volo=null;ctl.update();if(innerWidth<700)$('#scheda').classList.add('chiusa');}
